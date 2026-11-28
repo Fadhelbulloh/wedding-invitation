@@ -48,7 +48,6 @@ function ProfileBeat({
 export default function CoupleStage({ invitation, styles }: CoupleStageProps) {
   const containerRef = useRef<HTMLElement>(null);
 
-  const tiltBgRef = useRef<HTMLDivElement>(null);
   const tiltMidRef = useRef<HTMLDivElement>(null);
   const tiltCoupleRef = useRef<HTMLDivElement>(null);
   const tiltFgRef = useRef<HTMLDivElement>(null);
@@ -105,7 +104,6 @@ export default function CoupleStage({ invitation, styles }: CoupleStageProps) {
       }
 
       const tiltTargets = [
-        { el: tiltBgRef.current, factor: 0.25 },
         { el: tiltMidRef.current, factor: 0.5 },
         { el: tiltCoupleRef.current, factor: 0.67 },
         { el: tiltFgRef.current, factor: 1 },
@@ -188,18 +186,19 @@ export default function CoupleStage({ invitation, styles }: CoupleStageProps) {
       aria-label={`${couple.partner1} and ${couple.partner2}`}
     >
       <div className={styles.stageViewport} aria-hidden="true">
-        <div ref={tiltBgRef} className={styles.layerTilt}>
-          <div ref={layerBgRef} className={styles.layerBg}>
-            <picture>
-              <source media="(min-width: 768px)" srcSet={media.world.desktopEnd} />
-              <img
-                src={media.world.mobileEnd}
-                alt=""
-                className={styles.layerImg}
-                decoding="async"
-              />
-            </picture>
-          </div>
+        <div ref={layerBgRef} className={styles.layerBg}>
+          <picture>
+            <source
+              media="(min-width: 768px) and (pointer: fine)"
+              srcSet={media.world.desktopEnd}
+            />
+            <img
+              src={media.world.mobileEnd}
+              alt=""
+              className={styles.layerImg}
+              decoding="async"
+            />
+          </picture>
         </div>
 
         <div ref={tiltMidRef} className={styles.layerTilt}>
