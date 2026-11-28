@@ -1,16 +1,28 @@
+:root {
+  --bg-ivory: #F7F2E8;
+  --bg-sandstone: #EBE2D2;
+  --tone-stone: #D8C7AE;
+  --accent-gold: #B89352;
+  --accent-gold-ink: #84642C;
+  --ink-primary: #2A2E28;
+  --ink-muted: #595D55;
+  --scrim-dark: rgba(30, 26, 20, 0.48);
+}
+
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   font-family: 'Inter', sans-serif;
-  background: #faf7f2;
-  color: #2b2b2b;
+  background: var(--bg-ivory);
+  color: var(--ink-primary);
   line-height: 1.6;
 }
 img { max-width: 100%; display: block; }
 h1, h2, h3 {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

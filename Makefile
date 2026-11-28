@@ -36,7 +36,7 @@ start:
 
 # Run tests
 test:
-	node --test src/lib/guests.test.ts src/lib/storage.test.ts
+	node --test src/lib/*.test.ts
 
 # TypeScript type checking
 typecheck:
