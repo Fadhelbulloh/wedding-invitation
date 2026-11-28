@@ -45,7 +45,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
       <ScrollReveal className={styles.section}>
         <section>
           <h2>Counting down</h2>
-          <Countdown targetISO={inv.dateISO} dateDisplay={inv.dateDisplay} styles={styles} />
+          <Countdown invitation={inv} styles={styles} />
         </section>
       </ScrollReveal>
       <ScrollReveal className={styles.section}>
