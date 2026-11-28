@@ -57,13 +57,13 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
       <ScrollReveal className={styles.section} id="rsvp">
         <section>
           <h2>RSVP</h2>
-          <RsvpForm token={token} guestName={guest} />
+          <RsvpForm token={token} guestName={guest} styles={styles} />
         </section>
       </ScrollReveal>
       <ScrollReveal className={styles.section} id="messages">
         <section>
           <h2>Wishes</h2>
-          <MessageForm token={token} guestName={guest} />
+          <MessageForm token={token} guestName={guest} styles={styles} />
           <MessageFlight
             messages={approved.map((m) => ({ id: m.id, name: m.name, text: m.text }))}
             styles={styles}
