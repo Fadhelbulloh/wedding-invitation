@@ -2,86 +2,33 @@ import { notFound } from "next/navigation";
 import { invitation } from "@/content/invitation";
 import { getGuest } from "@/lib/guests";
 import { listMessages } from "@/lib/storage";
-import Countdown from "./sections/Countdown";
-import RsvpForm from "./sections/RsvpForm";
-import MessageForm from "./sections/MessageForm";
-import MessageFlight from "./sections/MessageFlight";
-import ScrollReveal from "./sections/ScrollReveal";
-import HeroSection from "./sections/HeroSection";
-import ParallaxLayers from "./sections/ParallaxLayers";
-import GalleryGrid from "./sections/GalleryGrid";
-import styles from "./invitation.module.css";
+import InvitationExperience from "./sections/InvitationExperience";
 
 export const dynamic = "force-dynamic";
 
-export default async function InvitationPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function InvitationPage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
   const { token } = await params;
   const guest = await getGuest(token);
   if (!guest) notFound();
+
   const approved = await listMessages("approved");
-  const inv = invitation;
+  const serializedMessages = approved.map((m) => ({
+    id: m.id,
+    name: m.name,
+    text: m.text,
+    createdAt: m.createdAt,
+  }));
+
   return (
-    <main className={styles.main}>
-      <ParallaxLayers />
-      <HeroSection
-        partner1={inv.couple.partner1}
-        partner2={inv.couple.partner2}
-        dateDisplay={inv.dateDisplay}
-        guest={guest}
-        styles={styles}
-      />
-      <ScrollReveal className={styles.section}>
-        <section>
-          <h2>Events</h2>
-          {inv.events.map((e) => (
-            <div key={e.name} className={styles.event}>
-              <h3>{e.name}</h3>
-              <p>{e.time} — {e.venue}</p>
-              <p>{e.address}</p>
-            </div>
-          ))}
-        </section>
-      </ScrollReveal>
-      <ScrollReveal className={styles.section}>
-        <section>
-          <h2>Counting down</h2>
-          <Countdown invitation={inv} styles={styles} />
-        </section>
-      </ScrollReveal>
-      <ScrollReveal className={styles.section}>
-        <section>
-          <h2>Gallery</h2>
-          <GalleryGrid images={inv.gallery} styles={styles} />
-        </section>
-      </ScrollReveal>
-      <ScrollReveal className={styles.section} id="rsvp">
-        <section>
-          <h2>RSVP</h2>
-          <RsvpForm token={token} guestName={guest} styles={styles} />
-        </section>
-      </ScrollReveal>
-      <ScrollReveal className={styles.section} id="messages">
-        <section>
-          <h2>Wishes</h2>
-          <MessageForm token={token} guestName={guest} styles={styles} />
-          <MessageFlight
-            messages={approved.map((m) => ({ id: m.id, name: m.name, text: m.text }))}
-            styles={styles}
-          />
-        </section>
-      </ScrollReveal>
-      <ScrollReveal className={styles.section}>
-        <section>
-          <h2>Location</h2>
-          <iframe src={inv.mapEmbedUrl} className={styles.map} loading="lazy" title="Location map" />
-        </section>
-      </ScrollReveal>
-      <ScrollReveal className={styles.section}>
-        <section>
-          <h2>{inv.dressCode.title}</h2>
-          <p>{inv.dressCode.text}</p>
-        </section>
-      </ScrollReveal>
-    </main>
+    <InvitationExperience
+      token={token}
+      guest={guest}
+      invitation={invitation}
+      approvedMessages={serializedMessages}
+    />
   );
 }
