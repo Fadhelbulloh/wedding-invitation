@@ -204,7 +204,8 @@ export default function WorldWalkthrough({
     };
 
     const onOrientationChange = () => {
-      lastWidth = window.innerWidth;
+      // Force the ensuing settled resize event to refresh viewportHeight on iOS Safari.
+      lastWidth = 0;
       viewportHeight = window.innerHeight;
       setUseMobile(window.matchMedia(MOBILE_MEDIA_QUERY).matches);
       scheduleTick();
