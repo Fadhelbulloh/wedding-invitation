@@ -72,8 +72,8 @@ export default function LoveStorySection({ chapters, styles }: LoveStorySectionP
               className={chapterClass}
               data-story-chapter=""
             >
-              {chapter.date && <p className={styles.storyDate}>{chapter.date}</p>}
               <h3 className={styles.storyTitle}>{chapter.title}</h3>
+              {chapter.date && <p className={styles.storyDate}>{chapter.date}</p>}
               <p className={styles.storyBody}>{chapter.text}</p>
             </article>
           );
