@@ -88,7 +88,7 @@ export type Invitation = {
 export const invitation: Invitation = {
   couple: {
     partner1: "Fadhel",
-    partner2: "Nadia",
+    partner2: "Nadiya",
   },
   dateISO: "2026-12-12T09:00:00+07:00",
   dateDisplay: "Saturday, 12 December 2026",
@@ -106,12 +106,12 @@ export const invitation: Invitation = {
       socialUrl: "https://instagram.com/fadhel",
     },
     bride: {
-      shortName: "Nadia",
-      fullName: "Nadia Aulia Putri",
+      shortName: "Nadiya",
+      fullName: "Nadiya Ivana Dewi",
       relation: "First daughter of",
       parents: "Bpk. H. Ahmad Fauzi & Ibu Hj. Siti Aminah",
-      socialHandle: "@nadiaaulia",
-      socialUrl: "https://instagram.com/nadiaaulia",
+      socialHandle: "@nadiyaivana",
+      socialUrl: "https://instagram.com/nadiyaivana",
     },
   },
   events: [
@@ -182,12 +182,12 @@ export const invitation: Invitation = {
       },
       {
         provider: "Bank Central Asia (BCA)",
-        holder: "Nadia Aulia Putri",
+        holder: "Nadiya Ivana Dewi",
         number: "5480123456",
       },
     ],
     address: {
-      recipient: "Fadhel & Nadia",
+      recipient: "Fadhel & Nadiya",
       lines: "Jl. Kemang Timur No. 24, Jakarta Selatan 12730",
     },
   },

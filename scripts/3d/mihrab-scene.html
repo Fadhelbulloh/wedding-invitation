@@ -65,11 +65,11 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 if (!isTransparentLayer) {
   scene.background = new THREE.Color(0x3a2f24);
-  scene.fog = new THREE.FogExp2(0xdcc7a9, 0.0125);
+  scene.fog = new THREE.FogExp2(0xdcc7a9, 0.0115);
 }
 
 const aspect = WIDTH / HEIGHT;
-const fov = aspect < 1 ? 54 : 44;
+const fov = aspect < 0.62 ? 62 : aspect < 1 ? 54 : 41;
 const camera = new THREE.PerspectiveCamera(fov, aspect, 0.1, 140);
 
 // ─────────────────────────────────────────────────────────────
@@ -508,6 +508,285 @@ function makeMoteTexture() {
   return tex;
 }
 
+function makeRibbedMihrabTexture(repeatX = 0.45, repeatY = 0.35) {
+  const w = 512;
+  const h = 512;
+  const col = document.createElement('canvas');
+  col.width = w;
+  col.height = h;
+  const ctx = col.getContext('2d');
+
+  const bump = document.createElement('canvas');
+  bump.width = w;
+  bump.height = h;
+  const bctx = bump.getContext('2d');
+
+  ctx.fillStyle = '#151814';
+  ctx.fillRect(0, 0, w, h);
+  bctx.fillStyle = '#202020';
+  bctx.fillRect(0, 0, w, h);
+
+  // 16 vertical architectural louvers per tile -> ~7.2 crisp ribs/meter at repeatX = 0.45
+  const stripes = 16;
+  const sw = w / stripes;
+  for (let i = 0; i < stripes; i++) {
+    const x = i * sw;
+    // Deep recessed vertical flute shadow
+    ctx.fillStyle = '#0e110e';
+    ctx.fillRect(x, 0, sw * 0.28, h);
+    bctx.fillStyle = '#0c0c0c';
+    bctx.fillRect(x, 0, sw * 0.28, h);
+
+    // Charcoal-olive architectural rib ridge catching warm grazing light
+    const grad = ctx.createLinearGradient(x + sw * 0.28, 0, x + sw, 0);
+    grad.addColorStop(0, '#272c24');
+    grad.addColorStop(0.32, '#4c5245');
+    grad.addColorStop(0.55, '#595f50');
+    grad.addColorStop(0.82, '#363b31');
+    grad.addColorStop(1, '#181c17');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x + sw * 0.28, 0, sw * 0.72, h);
+
+    // Sculpted rib profile in bump map
+    const bgrad = ctx.createLinearGradient(x + sw * 0.28, 0, x + sw, 0);
+    bgrad.addColorStop(0, '#444444');
+    bgrad.addColorStop(0.45, '#e8e8e8');
+    bgrad.addColorStop(0.65, '#dcdcdc');
+    bgrad.addColorStop(1, '#303030');
+    bctx.fillStyle = bgrad;
+    bctx.fillRect(x + sw * 0.28, 0, sw * 0.72, h);
+
+    // Fine vertical woven geometric lattice/dot motif down each rib face (matching reference)
+    const cx = x + sw * 0.62;
+    ctx.fillStyle = 'rgba(226, 214, 186, 0.42)';
+    for (let y = 8; y < h; y += 16) {
+      ctx.beginPath();
+      ctx.moveTo(cx, y - 4.2);
+      ctx.lineTo(cx + sw * 0.16, y);
+      ctx.lineTo(cx, y + 4.2);
+      ctx.lineTo(cx - sw * 0.16, y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tiny dark inner eyelet for crisp filigree detail
+      ctx.fillStyle = 'rgba(26, 30, 24, 0.55)';
+      ctx.fillRect(cx - 1.2, y - 1.2, 2.4, 2.4);
+      ctx.fillStyle = 'rgba(226, 214, 186, 0.42)';
+    }
+  }
+
+  const map = new THREE.CanvasTexture(col);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(repeatX, repeatY);
+
+  const bumpMap = new THREE.CanvasTexture(bump);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(repeatX, repeatY);
+
+  return { map, bumpMap };
+}
+
+function makeCalligraphyTexture(text) {
+  const size = 768;
+  const raw = document.createElement('canvas');
+  raw.width = size;
+  raw.height = size;
+  const rctx = raw.getContext('2d');
+  rctx.textAlign = 'center';
+  rctx.textBaseline = 'middle';
+  rctx.font = '700 540px "Diwan Thuluth", "Baghdad", "Damascus", "Geeza Pro", serif';
+  rctx.fillStyle = '#ffffff';
+  rctx.fillText(text, size / 2, size / 2);
+
+  // Measure true glyph bounds so Allah & Muhammad sit identically centered
+  const img = rctx.getImageData(0, 0, size, size).data;
+  let minX = size, maxX = 0, minY = size, maxY = 0;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (img[(y * size + x) * 4 + 3] > 20) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  const dx = size / 2 - (minX + maxX) / 2;
+  const dy = size / 2 - (minY + maxY) / 2;
+
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, size, size);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = rctx.font;
+  const cx = size / 2 + dx;
+  const cy = size / 2 + dy;
+
+  // Soft warm backlit halo on the dark ribbed mihrab wall
+  ctx.save();
+  ctx.shadowColor = 'rgba(255, 236, 198, 0.58)';
+  ctx.shadowBlur = 38;
+  ctx.fillStyle = 'rgba(255, 244, 220, 0.30)';
+  ctx.fillText(text, cx, cy);
+  ctx.restore();
+
+  // Sculpted ivory plaque thickness & crisp wall drop shadow
+  ctx.shadowColor = 'rgba(8, 10, 8, 0.88)';
+  ctx.shadowBlur = 20;
+  ctx.shadowOffsetX = 6;
+  ctx.shadowOffsetY = 11;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#DDD3BF';
+  ctx.strokeText(text, cx, cy);
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#F6F1E6';
+  ctx.fillText(text, cx, cy);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makePlacardTexture(label) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 96;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#141614';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = 'rgba(235, 226, 206, 0.42)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+  ctx.fillStyle = '#f8f4ec';
+  ctx.font = '700 38px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, c.width / 2, c.height / 2 + 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeAkadRugTexture() {
+  const w = 1024;
+  const h = 768;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  const rng = mulberry32(909);
+
+  // Deep charcoal-slate woven field
+  ctx.fillStyle = '#1e2220';
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle woven rug pile grain
+  for (let i = 0; i < 6000; i++) {
+    const x = rng() * w;
+    const y = rng() * h;
+    ctx.fillStyle = rng() > 0.5 ? 'rgba(255,250,240,0.032)' : 'rgba(8,10,10,0.08)';
+    ctx.fillRect(x, y, 2 + rng() * 5, 1.5);
+  }
+
+  // Outer ivory trim
+  ctx.strokeStyle = '#E5DCCA';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(18, 18, w - 36, h - 36);
+
+  // Wide ornate dark border band
+  ctx.strokeStyle = '#D9CEB8';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(36, 36, w - 72, h - 72);
+  ctx.strokeRect(108, 108, w - 216, h - 216);
+
+  // Ornamental ivory arabesque medallions along border
+  ctx.fillStyle = '#E6DEC9';
+  ctx.strokeStyle = '#E6DEC9';
+  ctx.lineWidth = 2.5;
+  const drawScroll = (cx, cy, rot = 0) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.moveTo(-22, 0);
+    ctx.quadraticCurveTo(-11, -18, 0, -14);
+    ctx.quadraticCurveTo(11, -18, 22, 0);
+    ctx.quadraticCurveTo(11, 18, 0, 14);
+    ctx.quadraticCurveTo(-11, 18, -22, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  for (let x = 148; x <= w - 148; x += 64) {
+    drawScroll(x, 72, 0);
+    drawScroll(x, h - 72, 0);
+  }
+  for (let y = 148; y <= h - 148; y += 64) {
+    drawScroll(72, y, Math.PI / 2);
+    drawScroll(w - 72, y, Math.PI / 2);
+  }
+
+  // Corner floral rosettes & triangular inner spandrel flourishes (matching reference)
+  for (const [cx, cy, sx, sy] of [
+    [72, 72, 1, 1],
+    [w - 72, 72, -1, 1],
+    [72, h - 72, 1, -1],
+    [w - 72, h - 72, -1, -1],
+  ]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * 11, cy + Math.sin(a) * 11, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Inner corner spandrel scroll bracket
+    const ix = sx > 0 ? 122 : w - 122;
+    const iy = sy > 0 ? 122 : h - 122;
+    ctx.save();
+    ctx.translate(ix, iy);
+    ctx.scale(sx, sy);
+    ctx.strokeStyle = 'rgba(230, 222, 201, 0.78)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(135, 0);
+    ctx.quadraticCurveTo(68, 22, 46, 46);
+    ctx.quadraticCurveTo(22, 68, 0, 118);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(34, 34, 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(76, 18, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(18, 72, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Inner thin frame line
+  ctx.strokeStyle = 'rgba(229, 220, 202, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(122, 122, w - 244, h - 244);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 // ─────────────────────────────────────────────────────────────
 // Shared Materials — Warm Architectural "Cahaya Mihrab" Palette
 // ─────────────────────────────────────────────────────────────
@@ -525,6 +804,11 @@ const timberTex = makeTimberTextures();
 const mashrabiyaTex = makeMashrabiyaTextures(2, 3);
 const fgMashrabiyaTex = makeMashrabiyaTextures(1.5, 2.2);
 const mihrabGlowTex = makeMihrabGlowTexture();
+const ribbedMihrabTex = makeRibbedMihrabTexture(0.45, 0.35);
+const ribbedBackTex = makeRibbedMihrabTexture(4.4 * 0.45, 7.0 * 0.35);
+const akadRugTex = makeAkadRugTexture();
+const calligAllahTex = makeCalligraphyTexture('الله');
+const calligMuhammadTex = makeCalligraphyTexture('محمد');
 const sunbeamTex = makeSunbeamTexture(false);
 const midSunbeamTex = makeSunbeamTexture(true);
 
@@ -633,6 +917,84 @@ const matNicheShadow = new THREE.MeshStandardMaterial({
   color: 0x54432e,
   roughness: 0.85,
   metalness: 0.05,
+});
+
+const matRibbedMihrab = new THREE.MeshStandardMaterial({
+  map: ribbedMihrabTex.map,
+  bumpMap: ribbedMihrabTex.bumpMap,
+  bumpScale: 0.085,
+  color: 0xe6e0d2,
+  roughness: 0.62,
+  metalness: 0.16,
+});
+
+const matRibbedBack = new THREE.MeshStandardMaterial({
+  map: ribbedBackTex.map,
+  bumpMap: ribbedBackTex.bumpMap,
+  bumpScale: 0.085,
+  color: 0x706c62,
+  roughness: 0.72,
+  metalness: 0.14,
+});
+
+const matAkadRug = new THREE.MeshStandardMaterial({
+  map: akadRugTex,
+  roughness: 0.92,
+  metalness: 0.02,
+});
+
+const matCushionCream = new THREE.MeshStandardMaterial({
+  color: 0xdcd2c0,
+  roughness: 0.82,
+  metalness: 0.02,
+});
+
+const matPillowWhite = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  roughness: 0.62,
+  metalness: 0.01,
+  emissive: 0x262420,
+  emissiveIntensity: 0.22,
+});
+
+const matTableCloth = new THREE.MeshStandardMaterial({
+  color: 0x6b7a76,
+  roughness: 0.80,
+  metalness: 0.04,
+});
+
+const matTableRunner = new THREE.MeshStandardMaterial({
+  color: 0x9aa6a1,
+  roughness: 0.28,
+  metalness: 0.10,
+});
+
+const matFlowerWhite = new THREE.MeshStandardMaterial({
+  color: 0xfdfcf9,
+  roughness: 0.76,
+  metalness: 0.01,
+  emissive: 0x2b2720,
+  emissiveIntensity: 0.15,
+});
+
+const matFlowerCream = new THREE.MeshStandardMaterial({
+  color: 0xeee6d8,
+  roughness: 0.80,
+  metalness: 0.01,
+  emissive: 0x221d16,
+  emissiveIntensity: 0.10,
+});
+
+const matFoliage = new THREE.MeshStandardMaterial({
+  color: 0x566655,
+  roughness: 0.78,
+  metalness: 0.03,
+});
+
+const matPlacard = new THREE.MeshStandardMaterial({
+  color: 0x222622,
+  roughness: 0.55,
+  metalness: 0.08,
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -817,16 +1179,21 @@ if (!isTransparentLayer) {
   floor.receiveShadow = true;
   worldGroup.add(floor);
 
-  const runner = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.014, 56), matRunner);
-  runner.position.set(0, 0.007, 1.5);
+  const runnerLen = 43.2;
+  const runnerCenterZ = 6.8; // spans z = +28.4 down to z = -14.8 (stops cleanly before akad rug)
+  const runner = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.014, runnerLen), matRunner);
+  runner.position.set(0, 0.007, runnerCenterZ);
   runner.receiveShadow = true;
   worldGroup.add(runner);
 
   for (const sx of [-1.36, 1.36]) {
-    const brassStrip = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.018, 56), matBrass);
-    brassStrip.position.set(sx, 0.009, 1.5);
+    const brassStrip = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.018, runnerLen), matBrass);
+    brassStrip.position.set(sx, 0.009, runnerCenterZ);
     worldGroup.add(brassStrip);
   }
+  const runnerEndBar = new THREE.Mesh(new THREE.BoxGeometry(2.78, 0.018, 0.055), matBrass);
+  runnerEndBar.position.set(0, 0.009, runnerCenterZ - runnerLen / 2);
+  worldGroup.add(runnerEndBar);
 
   // 2. Entry Vestibule (z = 30.5 down to z = 21.5)
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(10.5, 9.2, 0.5), matTravertine);
@@ -1039,9 +1406,9 @@ if (!isTransparentLayer) {
       }
     }
 
-    for (const cz of [-8.2, -13.4, -18.6, -23.0]) {
+    for (const cz of [-8.2, -13.2, -17.6]) {
       const col = createColumn(5.6, 0.3);
-      col.position.set(side * 4.8, 0, cz);
+      col.position.set(side * 5.65, 0, cz);
       worldGroup.add(col);
     }
   }
@@ -1087,103 +1454,331 @@ if (!isTransparentLayer) {
     worldGroup.add(rod);
   }
 
-  // 5. Qibla Wall & Illuminated Central Mihrab Focal Arch (z = -24.8)
+  // 5. Qibla Wall (Charcoal-Olive Ribbed Modern Mosque Mihrab) & Akad Nikah Centerpiece
   const qiblaWall = new THREE.Mesh(
-    createPointedArchGeometry(15.2, hallH + 0.5, 4.8, 3.65, 6.9, 1.15, 0.09),
-    matTravertine
+    createPointedArchGeometry(15.2, hallH + 0.5, 4.7, 3.65, 6.95, 1.15, 0.09),
+    matRibbedMihrab
   );
   qiblaWall.position.set(0, 0, -24.8);
   qiblaWall.receiveShadow = true;
   worldGroup.add(qiblaWall);
 
   const step1 = new THREE.Mesh(
-    createPointedArchGeometry(7.2, 8.8, 4.1, 3.45, 6.35, 0.55, 0.09),
-    matSandstone
+    createPointedArchGeometry(7.2, 8.8, 4.05, 3.45, 6.4, 0.55, 0.09),
+    matRibbedMihrab
   );
   step1.position.set(0, 0, -25.45);
   worldGroup.add(step1);
 
   const step2 = new THREE.Mesh(
-    createPointedArchGeometry(6.4, 8.2, 3.4, 3.25, 5.8, 0.55, 0.09),
-    matCarvedStone
+    createPointedArchGeometry(6.4, 8.2, 3.4, 3.25, 5.85, 0.55, 0.09),
+    matRibbedMihrab
   );
   step2.position.set(0, 0, -25.95);
   worldGroup.add(step2);
 
-  const mihrabOuterBrass = new THREE.Mesh(
-    createArchRibGeometry(4.78, 3.65, 6.9, 0.14, 0.34, 0.09),
-    matBrightBrass
+  // Dark ribbed recessed mihrab backing wall with warm golden floor cove glow
+  const mihrabBackWall = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 7.0), matRibbedBack);
+  mihrabBackWall.position.set(0, 3.4, -26.32);
+  mihrabBackWall.receiveShadow = true;
+  worldGroup.add(mihrabBackWall);
+
+  const mihrabFloorGlow = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.05, 0.14),
+    new THREE.MeshBasicMaterial({ color: 0xffe4a6 })
   );
-  mihrabOuterBrass.position.set(0, 0, -24.16);
+  mihrabFloorGlow.position.set(0, 0.34, -26.18);
+  worldGroup.add(mihrabFloorGlow);
+
+  // Recessed warm pinpoint downlights inside the mihrab arch ceiling (matching reference)
+  for (const [dx, dy, dz] of [
+    [-0.55, 5.28, -25.18],
+    [0.55, 5.28, -25.18],
+    [-0.48, 4.78, -25.82],
+    [0.48, 4.78, -25.82],
+  ]) {
+    const spot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.042, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfff4d8 })
+    );
+    spot.position.set(dx, dy, dz);
+    worldGroup.add(spot);
+  }
+
+  // Refined antique-brass filigree hairline framing the recessed mihrab arch
+  const mihrabOuterBrass = new THREE.Mesh(
+    createArchRibGeometry(4.72, 3.65, 6.95, 0.055, 0.22, 0.09),
+    matBrass
+  );
+  mihrabOuterBrass.position.set(0, 0, -24.18);
   worldGroup.add(mihrabOuterBrass);
 
-  const mihrabInnerBrass = new THREE.Mesh(
-    createArchRibGeometry(3.38, 3.25, 5.8, 0.11, 0.24, 0.09),
-    matBrightBrass
+  // Carved warm-ivory calligraphy relief plaques flanking the mihrab (Allah right, Muhammad left)
+  const calligRight = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.85, 2.85),
+    new THREE.MeshBasicMaterial({ map: calligAllahTex, transparent: true, depthWrite: false })
   );
-  mihrabInnerBrass.position.set(0, 0, -25.64);
-  worldGroup.add(mihrabInnerBrass);
+  calligRight.position.set(3.65, 3.62, -24.12);
+  worldGroup.add(calligRight);
 
-  // Pishtaq brass rectangular frame framing the central mihrab
-  const frameTop = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.16, 0.22), matBrass);
-  frameTop.position.set(0, 7.75, -24.16);
-  worldGroup.add(frameTop);
+  const calligLeft = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.85, 2.85),
+    new THREE.MeshBasicMaterial({ map: calligMuhammadTex, transparent: true, depthWrite: false })
+  );
+  calligLeft.position.set(-3.65, 3.62, -24.12);
+  worldGroup.add(calligLeft);
 
   for (const side of [-1, 1]) {
-    const frameSide = new THREE.Mesh(new THREE.BoxGeometry(0.16, 7.8, 0.22), matBrass);
-    frameSide.position.set(side * 3.05, 3.9, -24.16);
-    worldGroup.add(frameSide);
-
-    const mCol = createColumn(3.65, 0.2);
-    mCol.position.set(side * 2.58, 0, -24.12);
-    worldGroup.add(mCol);
-
-    // Flanking grounded architectural niches (reaching floor cleanly with sill & mashrabiya)
-    const blindArch = new THREE.Mesh(
-      createArchRibGeometry(1.75, 2.85, 4.7, 0.16, 0.24, 0.07),
-      matCarvedStone
-    );
-    blindArch.position.set(side * 4.85, 0, -24.14);
-    worldGroup.add(blindArch);
-
-    const nicheBack = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 4.1), matNicheShadow);
-    nicheBack.position.set(side * 4.85, 2.15, -24.22);
-    worldGroup.add(nicheBack);
-
-    const blindScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 3.9), matMashrabiya);
-    blindScreen.position.set(side * 4.85, 2.15, -24.16);
-    worldGroup.add(blindScreen);
-
-    const mLantern = createLantern(3.1, 1.02);
-    mLantern.position.set(side * 3.55, 7.35, -22.2);
+    const mLantern = createLantern(3.1, 1.0);
+    mLantern.position.set(side * 3.65, 7.45, -22.2);
     worldGroup.add(mLantern);
   }
 
-  // Elevated travertine marble akad dais / steps
-  const dais1 = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.16, 3.4), matSandstone);
-  dais1.position.set(0, 0.08, -23.1);
-  dais1.receiveShadow = true;
-  worldGroup.add(dais1);
+  // Two-tier polished dark marble sanctuary dais along the Qibla wall (matching reference)
+  const matDarkStep = new THREE.MeshStandardMaterial({
+    color: 0x242825,
+    roughness: 0.28,
+    metalness: 0.16,
+  });
+  const qiblaStepLower = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.09, 3.0), matDarkStep);
+  qiblaStepLower.position.set(0, 0.045, -23.0);
+  qiblaStepLower.receiveShadow = true;
+  worldGroup.add(qiblaStepLower);
 
-  const dais2 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.16, 2.2), matTravertine);
-  dais2.position.set(0, 0.24, -23.7);
-  dais2.receiveShadow = true;
-  worldGroup.add(dais2);
+  const qiblaStepUpper = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.16, 2.15), matDarkStep);
+  qiblaStepUpper.position.set(0, 0.11, -23.45);
+  qiblaStepUpper.receiveShadow = true;
+  worldGroup.add(qiblaStepUpper);
 
-  // Sunlit golden alabaster mihrab focal wall
-  const mihrabGlowPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 6.8), matMihrabBack);
-  mihrabGlowPlane.position.set(0, 3.3, -26.35);
-  worldGroup.add(mihrabGlowPlane);
+  const qiblaStepTrim = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.025, 0.06), matBrass);
+  qiblaStepTrim.position.set(0, 0.092, -21.52);
+  worldGroup.add(qiblaStepTrim);
 
-  const mihrabLamp = createLantern(1.75, 0.82);
-  mihrabLamp.position.set(0, 6.18, -24.75);
+  // ── Akad Nikah Centerpiece Setup (z = -18.85) ───────────────
+  function createLesehanChair() {
+    const chair = new THREE.Group();
+    // Seat base cushion
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.17, 0.70), matCushionCream);
+    seat.position.set(0, 0.085, 0.04);
+    seat.castShadow = true;
+    seat.receiveShadow = true;
+    chair.add(seat);
+
+    // Subtle soft seat crown
+    const seatTop = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.045, 0.65), matCushionCream);
+    seatTop.position.set(0, 0.185, 0.04);
+    chair.add(seatTop);
+
+    // Upright upholstered backrest
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.74, 0.16), matCushionCream);
+    back.position.set(0, 0.37, -0.26);
+    back.castShadow = true;
+    back.receiveShadow = true;
+    chair.add(back);
+
+    // Crisp plump diamond-angled white throw pillow (peeking above backrest as in reference)
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.14), matPillowWhite);
+    pillow.rotation.z = Math.PI / 4;
+    pillow.rotation.x = -0.16;
+    pillow.position.set(0, 0.50, -0.09);
+    pillow.castShadow = true;
+    chair.add(pillow);
+
+    return chair;
+  }
+
+  function createFloralCluster(seed, radiusX, height, radiusZ, blossomCount) {
+    const rng = mulberry32(seed);
+    const group = new THREE.Group();
+    const petalGeo = new THREE.IcosahedronGeometry(1, 1);
+    const coreGeo = new THREE.SphereGeometry(1, 10, 8);
+    const leafGeo = new THREE.SphereGeometry(1, 6, 5);
+
+    // Soft white hydrangea cloud core so arrangement feels dense & billowing
+    const coreCount = Math.max(4, Math.floor(blossomCount * 0.12));
+    for (let i = 0; i < coreCount; i++) {
+      const u = i / Math.max(1, coreCount - 1);
+      const core = new THREE.Mesh(coreGeo, matFlowerCream);
+      const rScale = (0.48 - 0.16 * u) * Math.min(radiusX, radiusZ);
+      core.scale.set(rScale * 1.1, rScale * 1.15, rScale * 0.95);
+      core.position.set(
+        (rng() - 0.5) * radiusX * 0.35,
+        0.18 + u * height * 0.78,
+        (rng() - 0.5) * radiusZ * 0.28
+      );
+      group.add(core);
+    }
+
+    // Subtle eucalyptus / sage foliage tucked at base and pockets
+    const foliageCount = Math.floor(blossomCount * 0.18);
+    for (let i = 0; i < foliageCount; i++) {
+      const u = rng();
+      const angle = rng() * Math.PI * 2;
+      const r = (0.28 + 0.72 * Math.sqrt(rng())) * (1 - 0.32 * u);
+      const leaf = new THREE.Mesh(leafGeo, matFoliage);
+      const s = 0.042 + rng() * 0.05;
+      leaf.scale.set(s * 1.5, s * 0.45, s * 0.85);
+      leaf.position.set(
+        Math.cos(angle) * radiusX * r,
+        u * height * 0.92,
+        Math.sin(angle) * radiusZ * r
+      );
+      leaf.rotation.set(rng() * 1.2, rng() * Math.PI, rng() * 1.2);
+      group.add(leaf);
+    }
+
+    // Delicate dense cloud of white roses, hydrangeas, and airy orchid sprays
+    for (let i = 0; i < blossomCount; i++) {
+      const u = Math.pow(rng(), 0.86);
+      const bulge = 1 - 0.34 * u + 0.18 * Math.sin(u * Math.PI);
+      const angle = rng() * Math.PI * 2;
+      const radial = (0.24 + 0.76 * Math.sqrt(rng())) * bulge;
+      const isOuterSprig = rng() > 0.78;
+      const s = isOuterSprig
+        ? (0.032 + rng() * 0.036)
+        : (0.048 + rng() * 0.052) * (1 - 0.18 * u);
+      const bloom = new THREE.Mesh(
+        petalGeo,
+        rng() > 0.30 ? matFlowerWhite : matFlowerCream
+      );
+      bloom.scale.set(
+        s * (0.95 + rng() * 0.35),
+        s * (0.72 + rng() * 0.32),
+        s * (0.9 + rng() * 0.3)
+      );
+      const reach = isOuterSprig ? 1.14 : 1.0;
+      bloom.position.set(
+        Math.cos(angle) * radiusX * radial * reach,
+        u * height + (isOuterSprig ? (rng() - 0.5) * 0.14 : 0),
+        Math.sin(angle) * radiusZ * radial * reach
+      );
+      bloom.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI);
+      bloom.castShadow = !isOuterSprig;
+      bloom.receiveShadow = true;
+      group.add(bloom);
+    }
+
+    return group;
+  }
+
+  const akadGroup = new THREE.Group();
+  const akadZ = -18.85;
+  akadGroup.position.set(0, 0, akadZ);
+
+  // 1. Ornate dark charcoal & ivory Akad rug
+  const akadRug = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.022, 4.75), matAkadRug);
+  akadRug.position.set(0, 0.011, 0);
+  akadRug.receiveShadow = true;
+  akadGroup.add(akadRug);
+
+  // 2. Low lesehan Akad table draped in dusty sage-slate pleated cloth
+  const tableBody = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.46, 1.14), matTableCloth);
+  tableBody.position.set(0, 0.24, 0);
+  tableBody.castShadow = true;
+  tableBody.receiveShadow = true;
+  akadGroup.add(tableBody);
+
+  // Draped fabric pleats along corners & sides
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const pleat = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.105, 0.46, 8), matTableCloth);
+      pleat.position.set(sx * 1.02, 0.24, sz * 0.55);
+      akadGroup.add(pleat);
+    }
+  }
+  for (const fx of [-0.62, -0.22, 0.22, 0.62]) {
+    const fold = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.045, 0.45, 6), matTableCloth);
+    fold.position.set(fx, 0.235, 0.57);
+    akadGroup.add(fold);
+  }
+
+  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.03, 1.18), matTableRunner);
+  tableTop.position.set(0, 0.475, 0);
+  tableTop.receiveShadow = true;
+  akadGroup.add(tableTop);
+
+  // Neat miniature dark tabletop placards with white printed labels (matching reference)
+  const placardDefs = [
+    [-0.64, 0.34, 0, 'SAKSI'],
+    [-0.22, 0.34, 0, 'PENGHULU'],
+    [0.24, 0.34, 0, 'CPW'],
+    [0.66, 0.34, 0, 'WALI'],
+  ];
+  for (const [px, pz, ry, text] of placardDefs) {
+    const pMat = new THREE.MeshStandardMaterial({
+      map: makePlacardTexture(text),
+      roughness: 0.44,
+      metalness: 0.08,
+    });
+    const placard = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.115, 0.02), pMat);
+    placard.position.set(px, 0.555, pz);
+    placard.rotation.y = ry;
+    placard.rotation.x = -0.18;
+    akadGroup.add(placard);
+  }
+
+  // Table corner lush white hydrangea floral garlands
+  const leftTableBouquet = createFloralCluster(301, 0.38, 0.40, 0.36, 74);
+  leftTableBouquet.position.set(-1.12, 0.34, 0.24);
+  akadGroup.add(leftTableBouquet);
+
+  const rightTableBouquet = createFloralCluster(302, 0.38, 0.40, 0.36, 74);
+  rightTableBouquet.position.set(1.12, 0.34, 0.24);
+  akadGroup.add(rightTableBouquet);
+
+  // 3. Six symmetrical cream lesehan chairs with crisp white diamond pillows
+  // Front pair (CPP / CPW facing mihrab)
+  for (const sx of [-0.55, 0.55]) {
+    const c = createLesehanChair();
+    c.position.set(sx, 0.02, 1.04);
+    c.rotation.y = Math.PI;
+    akadGroup.add(c);
+  }
+  // Back pair (Penghulu / Wali facing camera)
+  for (const sx of [-0.55, 0.55]) {
+    const c = createLesehanChair();
+    c.position.set(sx, 0.02, -1.02);
+    c.rotation.y = 0;
+    akadGroup.add(c);
+  }
+  // Left & right flank chairs (Saksi facing inward)
+  const leftChair = createLesehanChair();
+  leftChair.position.set(-2.02, 0.02, 0.08);
+  leftChair.rotation.y = Math.PI / 2;
+  akadGroup.add(leftChair);
+
+  const rightChair = createLesehanChair();
+  rightChair.position.set(2.02, 0.02, 0.08);
+  rightChair.rotation.y = -Math.PI / 2;
+  akadGroup.add(rightChair);
+
+  // 4. Two lush tall cloud-like white floral towers framing the mihrab behind the akad table
+  for (const [sx, seed] of [[-1.44, 401], [1.44, 402]]) {
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 0.42, 10), matCarvedStone);
+    stand.position.set(sx, 0.21, -1.78);
+    akadGroup.add(stand);
+
+    const tower = createFloralCluster(seed, 0.86, 2.52, 0.70, 260);
+    tower.position.set(sx, 0.34, -1.78);
+    akadGroup.add(tower);
+  }
+
+  // Dedicated soft warm sanctuary key lights illuminating the akad flowers & ribbed Qibla wall
+  const akadFillLight = new THREE.PointLight(0xfff1dc, 11.5, 16, 1.4);
+  akadFillLight.position.set(0, 3.2, -16.6);
+  worldGroup.add(akadFillLight);
+
+  worldGroup.add(akadGroup);
+
+  const mihrabLamp = createLantern(1.85, 0.85);
+  mihrabLamp.position.set(0, 6.25, -24.75);
   worldGroup.add(mihrabLamp);
 
-  // Soft angled golden sunbeams bathing the sanctuary
+  // Soft angled golden sunbeams bathing the akad sanctuary
   const hallBeamConfigs = [
-    { x: 1.5, y: 4.5, z: -14.2, w: 3.4, h: 12.2, rz: -0.58, ry: 0.18, op: 0.30 },
-    { x: 0.35, y: 4.6, z: -19.8, w: 4.1, h: 12.8, rz: -0.54, ry: 0.12, op: 0.34 },
-    { x: -1.4, y: 4.1, z: -22.8, w: 3.2, h: 11.4, rz: -0.52, ry: 0.08, op: 0.25 },
+    { x: 1.5, y: 4.5, z: -14.2, w: 3.4, h: 12.2, rz: -0.58, ry: 0.18, op: 0.16 },
+    { x: 0.35, y: 4.6, z: -18.8, w: 4.1, h: 12.8, rz: -0.54, ry: 0.12, op: 0.18 },
+    { x: -1.4, y: 4.1, z: -22.2, w: 3.2, h: 11.4, rz: -0.52, ry: 0.08, op: 0.14 },
   ];
   for (const cfg of hallBeamConfigs) {
     const bm = new THREE.MeshBasicMaterial({
@@ -1210,10 +1805,10 @@ if (!isTransparentLayer) {
 if (layer === 'mid') {
   // Camera at t=10 is (0, 2.35, -9.8) looking at (0, 2.55, -24.5), fov=54, aspect=0.6667.
   // At z = -17.6 (distance 7.8m): visible height ≈ 7.95m (y ∈ [-1.5, 6.45]), visible width ≈ 5.3m (x ∈ [-2.65, 2.65]).
-  const zArch = -17.6;
+  const zArch = -17.8;
   const archW = 4.35;
-  const springY = 3.15;
-  const apexY = 5.45;
+  const springY = 2.85;
+  const apexY = 5.15;
   const baseY = -1.8;
 
   const mainRib = new THREE.Mesh(
@@ -1272,31 +1867,30 @@ if (layer === 'mid') {
 // ─────────────────────────────────────────────────────────────
 
 if (layer === 'fg') {
-  // At z = -13.2 (distance 3.4m from camera at z = -9.8):
-  // Visible height ≈ 3.46m (y ∈ [0.68, 4.14]), visible width ≈ 2.31m (x ∈ [-1.155, 1.155]).
-  const zFg = -13.2;
+  // Subtle outer antique-brass mashrabiya filigree corner accents leaving the akad table & couple completely clear
+  const zFg = -13.6;
 
   for (const side of [-1, 1]) {
     // Upper corner arched mashrabiya filigree spandrels framing top-left & top-right
-    const topCorner = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.05), matFgMashrabiya);
-    topCorner.position.set(side * 0.96, 3.88, zFg);
+    const topCorner = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.94), matFgMashrabiya);
+    topCorner.position.set(side * 1.02, 3.68, zFg);
     topCorner.rotation.z = side * -0.36;
     fgLayerGroup.add(topCorner);
 
     // Side edge slender vertical mashrabiya fretwork border
-    const sideStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 3.6), matFgMashrabiya);
-    sideStrip.position.set(side * 1.16, 2.38, zFg + 0.05);
+    const sideStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 3.6), matFgMashrabiya);
+    sideStrip.position.set(side * 1.20, 2.05, zFg + 0.05);
     sideStrip.rotation.y = side * -0.18;
     fgLayerGroup.add(sideStrip);
 
     // Sculpted dark antique-brass inner edge bead
-    const edgeBead = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 3.6, 8), matDarkBrass);
-    edgeBead.position.set(side * 0.94, 2.38, zFg + 0.08);
+    const edgeBead = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 3.6, 8), matDarkBrass);
+    edgeBead.position.set(side * 1.02, 2.05, zFg + 0.08);
     fgLayerGroup.add(edgeBead);
 
-    // Bottom corner angled mashrabiya balustrade vignette (leaves couple completely clear)
-    const botCorner = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92), matFgMashrabiya);
-    botCorner.position.set(side * 0.96, 0.86, zFg + 0.06);
+    // Light bottom corner mashrabiya vignette tucked tightly to outer bottom corners
+    const botCorner = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), matFgMashrabiya);
+    botCorner.position.set(side * 1.06, 0.42, zFg + 0.06);
     botCorner.rotation.z = side * 0.34;
     fgLayerGroup.add(botCorner);
   }
@@ -1377,9 +1971,9 @@ if (!isTransparentLayer) {
   sunLight.shadow.camera.bottom = -24;
   sunLight.shadow.bias = -0.0005;
 
-  // Balanced warm mihrab glow (rich gold, zero blown-out white)
-  const mihrabGlowLight = new THREE.PointLight(0xffd482, 22, 32, 1.4);
-  mihrabGlowLight.position.set(0, 3.8, -23.5);
+  // Subtle warm floor-cove glow inside the deep shadowed recessed mihrab niche
+  const mihrabGlowLight = new THREE.PointLight(0xffd482, 8.5, 18, 1.6);
+  mihrabGlowLight.position.set(0, 1.35, -25.4);
   scene.add(mihrabGlowLight);
 
   const hallBounceLight = new THREE.PointLight(0xffe4b2, 13, 28, 1.5);
@@ -1423,12 +2017,12 @@ function getWalkthroughPose(t) {
   const s = easeForward(u);
 
   const zStart = 25.8;
-  const zEnd = -9.8;
+  const zEnd = -10.5;
   const z = zStart + (zEnd - zStart) * s;
 
-  const y = 2.08 + 0.27 * s + 0.22 * Math.sin(Math.PI * s);
+  const y = 2.08 - 0.18 * s + 0.24 * Math.sin(Math.PI * s);
   const lookZ = Math.min(z - 12.0, -24.5 * s + (z - 14.0) * (1 - s));
-  const lookY = 2.15 + 0.40 * s + 0.14 * Math.sin(Math.PI * s);
+  const lookY = 2.15 - 0.20 * s + 0.16 * Math.sin(Math.PI * s);
 
   return {
     pos: new THREE.Vector3(0, y, z),
