@@ -361,7 +361,7 @@
 .layerCoupleImg {
   width: auto;
   max-width: 92%;
-  max-height: 82svh;
+  max-height: 82%;
   object-fit: contain;
   object-position: bottom center;
 }
