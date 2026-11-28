@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 import type { Invitation, PersonProfile } from "@/content/invitation";
-import Countdown from "./Countdown";
+import type { UnifiedStageState } from "@/lib/scroll-scrub";
 
 interface CoupleStageProps {
   invitation: Invitation;
+  reducedMotion: boolean;
+  registerStageSync?: (fn: (state: UnifiedStageState) => void) => void;
   styles: Record<string, string>;
 }
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const MAX_TILT_PX = 12;
 
 function clamp(value: number, min: number, max: number): number {
@@ -19,14 +19,32 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function ProfileBeat({
+  beatIndex,
+  beatRef,
   profile,
+  reducedMotion,
   styles,
 }: {
+  beatIndex: number;
+  beatRef?: RefObject<HTMLElement | null>;
   profile: PersonProfile;
+  reducedMotion: boolean;
   styles: Record<string, string>;
 }) {
   return (
-    <article className={[styles.stageBeat, styles.stageCard].filter(Boolean).join(" ")} data-stage-beat="">
+    <article
+      ref={beatRef}
+      className={[styles.stageBeat, styles.stageCard].filter(Boolean).join(" ")}
+      data-stage-beat={String(beatIndex)}
+      data-active={reducedMotion ? "true" : "false"}
+      aria-hidden={reducedMotion ? undefined : true}
+      inert={reducedMotion ? undefined : true}
+      style={
+        reducedMotion
+          ? undefined
+          : { opacity: 0, visibility: "hidden", pointerEvents: "none" }
+      }
+    >
       <h2 className={styles.profileShortName}>{profile.shortName}</h2>
       <p className={styles.profileFullName}>{profile.fullName}</p>
       <p className={styles.profileRelation}>{profile.relation}</p>
@@ -45,87 +63,89 @@ function ProfileBeat({
   );
 }
 
-export default function CoupleStage({ invitation, styles }: CoupleStageProps) {
-  const containerRef = useRef<HTMLElement>(null);
-
+export default function CoupleStage({
+  invitation,
+  reducedMotion,
+  registerStageSync,
+  styles,
+}: CoupleStageProps) {
   const tiltMidRef = useRef<HTMLDivElement>(null);
   const tiltCoupleRef = useRef<HTMLDivElement>(null);
   const tiltFgRef = useRef<HTMLDivElement>(null);
 
-  const layerBgRef = useRef<HTMLDivElement>(null);
   const layerMidRef = useRef<HTMLDivElement>(null);
   const layerCoupleRef = useRef<HTMLDivElement>(null);
   const layerFgRef = useRef<HTMLDivElement>(null);
 
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const beat0Ref = useRef<HTMLElement>(null);
+  const beat1Ref = useRef<HTMLElement>(null);
+  const beat2Ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia(REDUCED_MOTION_QUERY);
-    const sync = () => setReducedMotion(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
+    if (reducedMotion || !registerStageSync) return;
+
+    registerStageSync((state) => {
+      const { parallax, stageLayersOpacity, coupleOpacity, beats } = state;
+
+      const mid = layerMidRef.current;
+      if (mid) {
+        mid.style.opacity = String(stageLayersOpacity);
+        mid.style.transform = `translate3d(0, ${parallax.midYPercent.toFixed(3)}%, 0) scale(${parallax.midScale.toFixed(4)})`;
+      }
+
+      const couple = layerCoupleRef.current;
+      if (couple) {
+        couple.style.opacity = String(coupleOpacity);
+        couple.style.transform = `translate3d(0, ${parallax.coupleYPercent.toFixed(3)}%, 0) scale(${parallax.coupleScale.toFixed(4)})`;
+      }
+
+      const fg = layerFgRef.current;
+      if (fg) {
+        fg.style.opacity = String(stageLayersOpacity);
+        fg.style.transform = `translate3d(0, ${parallax.fgYPercent.toFixed(3)}%, 0) scale(${parallax.fgScale.toFixed(4)})`;
+      }
+
+      const beatEls = [beat0Ref.current, beat1Ref.current, beat2Ref.current];
+      for (let i = 0; i < beatEls.length; i += 1) {
+        const el = beatEls[i];
+        const beat = beats[i];
+        if (!el || !beat) continue;
+        const visible = beat.opacity > 0.005;
+        el.style.opacity = beat.opacity.toFixed(4);
+        el.style.transform = `translate3d(0, ${beat.translateY.toFixed(2)}px, 0)`;
+        el.style.visibility = visible ? "visible" : "hidden";
+        el.style.pointerEvents = beat.active ? "auto" : "none";
+        el.setAttribute("aria-hidden", beat.active ? "false" : "true");
+        el.setAttribute("data-active", beat.active ? "true" : "false");
+        el.toggleAttribute("inert", !beat.active);
+      }
+    });
+
+    return () => {
+      registerStageSync(() => {});
+    };
+  }, [reducedMotion, registerStageSync]);
 
   useEffect(() => {
-    if (reducedMotion || window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
-    const container = containerRef.current;
-    if (!container) return;
-
-    gsap.registerPlugin(ScrollTrigger);
+    if (reducedMotion) return;
 
     let rafId = 0;
     let targetX = 0;
     let targetY = 0;
 
-    let setTilt: ((nx: number, ny: number) => void) | null = null;
-
-    const ctx = gsap.context(() => {
-      const bg = layerBgRef.current;
-      const mid = layerMidRef.current;
-      const couple = layerCoupleRef.current;
-      const fg = layerFgRef.current;
-
-      if (bg && mid && couple && fg) {
-        const tl = gsap.timeline({
-          defaults: { ease: "none", force3D: true },
-          scrollTrigger: {
-            trigger: container,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.6,
-          },
-        });
-
-        tl.fromTo(bg, { yPercent: 0, scale: 1 }, { yPercent: -4, scale: 1.08 }, 0)
-          .fromTo(mid, { yPercent: 0, scale: 1 }, { yPercent: -8, scale: 1.14 }, 0)
-          .fromTo(couple, { yPercent: 0, scale: 1 }, { yPercent: -5, scale: 1.06 }, 0)
-          .fromTo(fg, { yPercent: 0, scale: 1 }, { yPercent: -14, scale: 1.22 }, 0);
-      }
-
-      const tiltTargets = [
-        { el: tiltMidRef.current, factor: 0.5 },
-        { el: tiltCoupleRef.current, factor: 0.67 },
-        { el: tiltFgRef.current, factor: 1 },
-      ]
-        .filter((item): item is { el: HTMLDivElement; factor: number } => item.el !== null)
-        .map(({ el, factor }) => ({
-          factor,
-          xTo: gsap.quickTo(el, "x", { duration: 0.45, ease: "power2.out", force3D: true }),
-          yTo: gsap.quickTo(el, "y", { duration: 0.45, ease: "power2.out", force3D: true }),
-        }));
-
-      setTilt = (nx: number, ny: number) => {
-        for (const { factor, xTo, yTo } of tiltTargets) {
-          xTo(nx * MAX_TILT_PX * factor);
-          yTo(ny * MAX_TILT_PX * factor);
-        }
-      };
-    }, containerRef);
-
     const flushTilt = () => {
       rafId = 0;
-      setTilt?.(targetX, targetY);
+      const targets: Array<[HTMLDivElement | null, number]> = [
+        [tiltMidRef.current, 0.5],
+        [tiltCoupleRef.current, 0.67],
+        [tiltFgRef.current, 1],
+      ];
+      for (const [el, factor] of targets) {
+        if (!el) continue;
+        const x = targetX * MAX_TILT_PX * factor;
+        const y = targetY * MAX_TILT_PX * factor;
+        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      }
     };
 
     const scheduleTilt = (nx: number, ny: number) => {
@@ -169,51 +189,91 @@ export default function CoupleStage({ invitation, styles }: CoupleStageProps) {
       if (typeof DeviceOrientationEvent !== "undefined") {
         window.removeEventListener("deviceorientation", onDeviceOrientation);
       }
-      ctx.revert();
     };
   }, [reducedMotion]);
 
-  const { couple, profiles, events, liveStream, dressCode, closing, media } = invitation;
-  const stageClass = [styles.stage, reducedMotion && styles.stageReduced]
-    .filter(Boolean)
-    .join(" ");
-  const cardBeatClass = [styles.stageBeat, styles.stageCard].filter(Boolean).join(" ");
+  const { couple, profiles, media } = invitation;
 
-  return (
-    <section
-      ref={containerRef}
-      className={stageClass}
-      aria-label={`${couple.partner1} and ${couple.partner2}`}
-    >
-      <div className={styles.stageViewport} aria-hidden="true">
-        <div ref={layerBgRef} className={styles.layerBg}>
-          <picture>
-            <source
-              media="(min-width: 768px) and (pointer: fine)"
-              srcSet={media.world.desktopEnd}
-            />
-            <img
-              src={media.world.mobileEnd}
-              alt=""
-              className={styles.layerImg}
-              decoding="async"
-            />
-          </picture>
+  if (reducedMotion) {
+    return (
+      <section
+        className={[styles.stage, styles.stageReduced].filter(Boolean).join(" ")}
+        aria-label={`${couple.partner1} and ${couple.partner2}`}
+      >
+        <div className={styles.stageViewport} aria-hidden="true">
+          <div className={styles.layerBg}>
+            <picture>
+              <source
+                media="(min-width: 768px) and (pointer: fine)"
+                srcSet={media.world.desktopEnd}
+              />
+              <img
+                src={media.world.mobileEnd}
+                alt=""
+                className={styles.layerImg}
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <div className={styles.layerTilt}>
+            <div className={styles.layerMid}>
+              <img src={media.stage.archMid} alt="" className={styles.layerImg} decoding="async" />
+            </div>
+          </div>
+          <div className={styles.layerTilt}>
+            <div className={styles.layerCouple}>
+              <img
+                src={media.stage.coupleCutout}
+                alt=""
+                className={styles.layerCoupleImg}
+                decoding="async"
+              />
+            </div>
+          </div>
+          <div className={styles.layerTilt}>
+            <div className={styles.layerFg}>
+              <img
+                src={media.stage.fgMashrabiya}
+                alt=""
+                className={styles.layerImg}
+                decoding="async"
+              />
+            </div>
+          </div>
         </div>
 
+        <div className={styles.stageTrack}>
+          <article
+            className={[styles.stageBeat, styles.stageHeroBeat].filter(Boolean).join(" ")}
+            data-stage-beat="0"
+            data-active="true"
+          >
+            <div className={styles.stageHeroCard}>
+              <h2 className={styles.stageHeroTitle}>
+                {couple.partner1} &amp; {couple.partner2}
+              </h2>
+              <p className={styles.stageHeroDate}>{invitation.dateDisplay}</p>
+            </div>
+          </article>
+
+          <ProfileBeat beatIndex={1} profile={profiles.groom} reducedMotion styles={styles} />
+          <ProfileBeat beatIndex={2} profile={profiles.bride} reducedMotion styles={styles} />
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <>
+      <div className={styles.stageLayers} aria-hidden="true">
         <div ref={tiltMidRef} className={styles.layerTilt}>
-          <div ref={layerMidRef} className={styles.layerMid}>
-            <img
-              src={media.stage.archMid}
-              alt=""
-              className={styles.layerImg}
-              decoding="async"
-            />
+          <div ref={layerMidRef} className={styles.layerMid} style={{ opacity: 0 }}>
+            <img src={media.stage.archMid} alt="" className={styles.layerImg} decoding="async" />
           </div>
         </div>
 
         <div ref={tiltCoupleRef} className={styles.layerTilt}>
-          <div ref={layerCoupleRef} className={styles.layerCouple}>
+          <div ref={layerCoupleRef} className={styles.layerCouple} style={{ opacity: 0 }}>
             <img
               src={media.stage.coupleCutout}
               alt=""
@@ -224,7 +284,7 @@ export default function CoupleStage({ invitation, styles }: CoupleStageProps) {
         </div>
 
         <div ref={tiltFgRef} className={styles.layerTilt}>
-          <div ref={layerFgRef} className={styles.layerFg}>
+          <div ref={layerFgRef} className={styles.layerFg} style={{ opacity: 0 }}>
             <img
               src={media.stage.fgMashrabiya}
               alt=""
@@ -235,11 +295,15 @@ export default function CoupleStage({ invitation, styles }: CoupleStageProps) {
         </div>
       </div>
 
-      <div className={styles.stageTrack}>
-        {/* Beat 1: Couple Hero */}
+      <div className={styles.stageBeatsOverlay}>
         <article
+          ref={beat0Ref}
           className={[styles.stageBeat, styles.stageHeroBeat].filter(Boolean).join(" ")}
-          data-stage-beat=""
+          data-stage-beat="0"
+          data-active="false"
+          aria-hidden={true}
+          inert={true}
+          style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
         >
           <div className={styles.stageHeroCard}>
             <h2 className={styles.stageHeroTitle}>
@@ -249,86 +313,22 @@ export default function CoupleStage({ invitation, styles }: CoupleStageProps) {
           </div>
         </article>
 
-        {/* Beat 2: Groom Profile */}
-        <ProfileBeat profile={profiles.groom} styles={styles} />
+        <ProfileBeat
+          beatIndex={1}
+          beatRef={beat1Ref}
+          profile={profiles.groom}
+          reducedMotion={false}
+          styles={styles}
+        />
 
-        {/* Beat 3: Bride Profile */}
-        <ProfileBeat profile={profiles.bride} styles={styles} />
-
-        {/* Beat 4: Events & optional Live Stream */}
-        <article className={cardBeatClass} data-stage-beat="">
-          <div className={styles.eventList}>
-            {events.map((event) => (
-              <div key={event.name} className={styles.eventItem}>
-                <h2 className={styles.eventName}>{event.name}</h2>
-                {event.dateDisplay && (
-                  <p className={styles.eventDate}>{event.dateDisplay}</p>
-                )}
-                <p className={styles.eventTime}>{event.time}</p>
-                <p className={styles.eventVenue}>{event.venue}</p>
-                <p className={styles.eventAddress}>{event.address}</p>
-                {event.mapUrl && (
-                  <a
-                    href={event.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.eventMapLink}
-                  >
-                    Open Maps
-                  </a>
-                )}
-              </div>
-            ))}
-          </div>
-          {liveStream && (
-            <div className={styles.liveStream}>
-              <h2 className={styles.liveStreamTitle}>{liveStream.title}</h2>
-              <p className={styles.liveStreamNote}>{liveStream.note}</p>
-              <a
-                href={liveStream.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.liveStreamLink}
-              >
-                Watch Live
-              </a>
-            </div>
-          )}
-        </article>
-
-        {/* Beat 5: Dress Code */}
-        <article className={cardBeatClass} data-stage-beat="">
-          <h2 className={styles.dressCodeTitle}>{dressCode.title}</h2>
-          <p className={styles.dressCodeText}>{dressCode.text}</p>
-          <ul className={styles.swatchList}>
-            {dressCode.swatches.map((swatch) => (
-              <li key={swatch.name} className={styles.swatchItem}>
-                <span
-                  className={styles.swatchCircle}
-                  style={{ backgroundColor: swatch.hex }}
-                  title={swatch.name}
-                  aria-hidden="true"
-                />
-                <span className={styles.swatchName}>{swatch.name}</span>
-              </li>
-            ))}
-          </ul>
-        </article>
-
-        {/* Beat 6: Countdown & Save the Date */}
-        <article className={cardBeatClass} data-stage-beat="">
-          <Countdown invitation={invitation} styles={styles} />
-        </article>
-
-        {/* Beat 7: Closing Beat */}
-        <article className={cardBeatClass} data-stage-beat="">
-          <h2 className={styles.closingGreeting}>{closing.greeting}</h2>
-          <p className={styles.closingMessage}>{closing.message}</p>
-          <p className={styles.closingSignature}>
-            {couple.partner1} &amp; {couple.partner2}
-          </p>
-        </article>
+        <ProfileBeat
+          beatIndex={2}
+          beatRef={beat2Ref}
+          profile={profiles.bride}
+          reducedMotion={false}
+          styles={styles}
+        />
       </div>
-    </section>
+    </>
   );
 }

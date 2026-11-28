@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Invitation } from "@/content/invitation";
 import {
+  computeUnifiedStageState,
   createSeekCoalescer,
   mapScrollProgressToTime,
   shouldIgnoreResize,
 } from "@/lib/scroll-scrub";
+import type { UnifiedStageState } from "@/lib/scroll-scrub";
+import CoupleStage from "./CoupleStage";
 
 interface WorldWalkthroughProps {
-  media: Invitation["media"]["world"];
-  quote: Invitation["quote"];
+  invitation: Invitation;
   registerPrime: (fn: () => void) => void;
   styles: Record<string, string>;
 }
@@ -19,26 +21,24 @@ const MOBILE_MEDIA_QUERY = "(max-width: 767px), (pointer: coarse)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const COARSE_POINTER_QUERY = "(pointer: coarse)";
 
-function computeQuoteOpacity(progress: number): number {
-  if (progress <= 0.12 || progress >= 0.52) return 0;
-  if (progress < 0.18) return (progress - 0.12) / 0.06;
-  if (progress > 0.46) return (0.52 - progress) / 0.06;
-  return 1;
-}
-
 export default function WorldWalkthrough({
-  media,
-  quote,
+  invitation,
   registerPrime,
   styles,
 }: WorldWalkthroughProps) {
+  const { media, quote } = invitation;
+  const worldMedia = media.world;
+
   const sectionRef = useRef<HTMLElement>(null);
+  const mediaWrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const endPosterRef = useRef<HTMLImageElement>(null);
   const quoteRef = useRef<HTMLElement>(null);
+
   const primeRequestedRef = useRef(false);
   const primedRef = useRef(false);
-  const atEndRef = useRef(false);
   const syncFrameRef = useRef<(() => void) | null>(null);
+  const stageSyncRef = useRef<((state: UnifiedStageState) => void) | null>(null);
   const gestureCleanupRef = useRef<(() => void) | null>(null);
   const attachGesturePrimeRef = useRef<(() => void) | null>(null);
 
@@ -46,7 +46,11 @@ export default function WorldWalkthrough({
   const [useMobile, setUseMobile] = useState<boolean | null>(null);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [videoReady, setVideoReady] = useState(false);
-  const [atEnd, setAtEnd] = useState(false);
+
+  const registerStageSync = useCallback((fn: (state: UnifiedStageState) => void) => {
+    stageSyncRef.current = fn;
+    syncFrameRef.current?.();
+  }, []);
 
   useEffect(() => {
     const reduceMq = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -91,8 +95,8 @@ export default function WorldWalkthrough({
   const videoSrc =
     motionMode === "full" && useMobile !== null
       ? useMobile
-        ? media.mobileVideo
-        : media.desktopVideo
+        ? worldMedia.mobileVideo
+        : worldMedia.desktopVideo
       : null;
 
   useEffect(() => {
@@ -205,20 +209,38 @@ export default function WorldWalkthrough({
       rafId = 0;
       const rect = section.getBoundingClientRect();
       const scrollable = section.offsetHeight - viewportHeight;
-      const progress = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
+      const totalProgress =
+        scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
+
+      const state = computeUnifiedStageState(totalProgress);
 
       if (quoteRef.current) {
-        quoteRef.current.style.opacity = String(computeQuoteOpacity(progress));
+        quoteRef.current.style.opacity = state.quoteOpacity.toFixed(4);
       }
 
-      const nextAtEnd = progress >= 0.99;
-      if (nextAtEnd !== atEndRef.current) {
-        atEndRef.current = nextAtEnd;
-        setAtEnd(nextAtEnd);
+      if (endPosterRef.current) {
+        endPosterRef.current.style.opacity = state.endPosterOpacity.toFixed(4);
+        endPosterRef.current.setAttribute(
+          "aria-hidden",
+          state.endPosterOpacity > 0.5 ? "false" : "true",
+        );
       }
+
+      if (mediaWrapRef.current) {
+        mediaWrapRef.current.style.transform =
+          state.stageProgress > 0
+            ? `translate3d(0, ${state.parallax.bgYPercent.toFixed(3)}%, 0) scale(${state.parallax.bgScale.toFixed(4)})`
+            : "translate3d(0, 0%, 0) scale(1)";
+      }
+
+      stageSyncRef.current?.(state);
 
       if (Number.isFinite(video.duration) && video.duration > 0) {
-        const targetTime = mapScrollProgressToTime(progress, video.duration, 0.3);
+        const targetTime = mapScrollProgressToTime(
+          state.corridorProgress,
+          video.duration,
+          0.25,
+        );
         coalescer.request(targetTime);
       }
     };
@@ -298,38 +320,43 @@ export default function WorldWalkthrough({
 
   if (motionMode === "reduced") {
     return (
-      <section className={styles.worldReduced} aria-label="Mihrab courtyard">
-        <picture>
-          <source media="(min-width: 768px) and (pointer: fine)" srcSet={media.desktopStart} />
-          <img
-            src={media.mobileStart}
-            alt=""
-            className={styles.worldPoster}
-            decoding="async"
-          />
-        </picture>
-        <figure className={styles.worldQuote}>
-          <blockquote className={styles.worldQuoteText}>{quote.text}</blockquote>
-          <figcaption className={styles.worldQuoteAttr}>{quote.attribution}</figcaption>
-        </figure>
-      </section>
+      <>
+        <section className={styles.worldReduced} aria-label="Mihrab courtyard">
+          <picture>
+            <source
+              media="(min-width: 768px) and (pointer: fine)"
+              srcSet={worldMedia.desktopStart}
+            />
+            <img
+              src={worldMedia.mobileStart}
+              alt=""
+              className={styles.worldPoster}
+              decoding="async"
+            />
+          </picture>
+          <figure className={styles.worldQuote}>
+            <blockquote className={styles.worldQuoteText}>{quote.text}</blockquote>
+            <figcaption className={styles.worldQuoteAttr}>{quote.attribution}</figcaption>
+          </figure>
+        </section>
+
+        <CoupleStage invitation={invitation} reducedMotion styles={styles} />
+      </>
     );
   }
-
-  const startPoster = useMobile === false ? media.desktopStart : media.mobileStart;
-  const endPoster = useMobile === false ? media.desktopEnd : media.mobileEnd;
 
   const startPosterClass = [styles.worldPoster, videoReady && styles.worldPosterHidden]
     .filter(Boolean)
     .join(" ");
-  const endPosterClass = [styles.worldEndPoster, atEnd && styles.worldEndPosterVisible]
-    .filter(Boolean)
-    .join(" ");
 
   return (
-    <section ref={sectionRef} className={styles.worldSection} aria-label="Mihrab walkthrough">
+    <section
+      ref={sectionRef}
+      className={styles.worldSection}
+      aria-label={`Mihrab walkthrough and ${invitation.couple.partner1} & ${invitation.couple.partner2}`}
+    >
       <div className={styles.worldSticky}>
-        <div className={styles.worldMedia}>
+        <div ref={mediaWrapRef} className={styles.worldMedia}>
           {motionMode === "full" && (
             <video
               ref={videoRef}
@@ -341,42 +368,44 @@ export default function WorldWalkthrough({
               aria-hidden="true"
             />
           )}
-          {useMobile === null ? (
-            <picture>
-              <source media="(min-width: 768px) and (pointer: fine)" srcSet={media.desktopStart} />
-              <img
-                src={media.mobileStart}
-                alt=""
-                className={startPosterClass}
-                style={{ opacity: videoReady ? 0 : 1 }}
-                decoding="async"
-              />
-            </picture>
-          ) : (
+          <picture>
+            <source
+              media="(min-width: 768px) and (pointer: fine)"
+              srcSet={worldMedia.desktopStart}
+            />
             <img
-              src={startPoster}
+              src={worldMedia.mobileStart}
               alt=""
               className={startPosterClass}
               style={{ opacity: videoReady ? 0 : 1 }}
               decoding="async"
             />
-          )}
-          {useMobile !== null && (
-            <img
-              src={endPoster}
-              alt=""
-              className={endPosterClass}
-              style={{ opacity: atEnd ? 1 : 0 }}
-              decoding="async"
-              aria-hidden={!atEnd}
+          </picture>
+          <picture>
+            <source
+              media="(min-width: 768px) and (pointer: fine)"
+              srcSet={worldMedia.desktopEnd}
             />
-          )}
+            <img
+              ref={endPosterRef}
+              src={worldMedia.mobileEnd}
+              alt=""
+              className={styles.worldEndPoster}
+              style={{ opacity: 0 }}
+              decoding="async"
+              aria-hidden={true}
+            />
+          </picture>
         </div>
-        <figure
-          ref={quoteRef}
-          className={styles.worldQuote}
-          style={{ opacity: 0 }}
-        >
+
+        <CoupleStage
+          invitation={invitation}
+          reducedMotion={false}
+          registerStageSync={registerStageSync}
+          styles={styles}
+        />
+
+        <figure ref={quoteRef} className={styles.worldQuote} style={{ opacity: 0 }}>
           <blockquote className={styles.worldQuoteText}>{quote.text}</blockquote>
           <figcaption className={styles.worldQuoteAttr}>{quote.attribution}</figcaption>
         </figure>

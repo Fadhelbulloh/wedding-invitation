@@ -144,12 +144,12 @@
 }
 
 /* ==========================================================================
-   Act I — World Walkthrough
+   Act I & II — Unified Corridor Walkthrough + Mempelai Sanctuary Stage
    ========================================================================== */
 
 .worldSection {
   position: relative;
-  height: 320vh;
+  height: 600svh;
   width: 100%;
   background: var(--ink-primary);
 }
@@ -167,8 +167,10 @@
 .worldMedia {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
+  will-change: transform;
 }
 
 .worldMedia picture {
@@ -214,7 +216,7 @@
 
 .worldQuote {
   position: relative;
-  z-index: 4;
+  z-index: 6;
   width: calc(100% - 32px);
   max-width: 38rem;
   padding: 28px 24px;
@@ -296,6 +298,14 @@
   z-index: 1;
 }
 
+.stageLayers {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .layerBg {
   position: absolute;
   inset: 0;
@@ -315,16 +325,20 @@
   inset: 0;
   pointer-events: none;
   will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.stageLayers > .layerTilt:nth-child(1),
 .stageViewport > .layerTilt:nth-child(2) {
   z-index: 2;
 }
 
+.stageLayers > .layerTilt:nth-child(2),
 .stageViewport > .layerTilt:nth-child(3) {
   z-index: 3;
 }
 
+.stageLayers > .layerTilt:nth-child(3),
 .stageViewport > .layerTilt:nth-child(4) {
   z-index: 4;
 }
@@ -334,7 +348,7 @@
 .layerFg {
   position: absolute;
   inset: 0;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
 .layerMid {
@@ -366,15 +380,43 @@
   object-position: bottom center;
 }
 
+.stageBeatsOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 16px
+    max(28px, env(safe-area-inset-bottom));
+}
+
+.stageBeatsOverlay .stageBeat {
+  grid-area: 1 / 1;
+  will-change: opacity, transform;
+}
+
+.stageBeatsOverlay .stageHeroBeat {
+  min-height: auto;
+  align-self: end;
+  padding-bottom: 0;
+}
+
+.stageBeatsOverlay .stageHeroCard,
+.stageBeatsOverlay .stageCard {
+  border-top: 2px solid var(--accent-gold);
+  box-shadow: 0 20px 48px rgba(20, 18, 14, 0.28);
+}
+
 .stageTrack {
   position: relative;
   z-index: 5;
-  margin-top: -100svh;
-  padding: 0 16px 88px;
+  margin-top: 0;
+  padding: 56px 16px 72px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32svh;
+  gap: 28px;
 }
 
 .stageBeat {
@@ -775,8 +817,24 @@
 
 .sheet {
   position: relative;
-  z-index: 6;
+  z-index: 10;
   width: 100%;
+  background: var(--bg-ivory);
+}
+
+.sheetCentered {
+  text-align: center;
+}
+
+.countdownWrap {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.bandSandstone .countdownCell,
+.bandSandstone .swatchItem,
+.bandSandstone .eventMapLink,
+.bandSandstone .liveStream {
   background: var(--bg-ivory);
 }
 
@@ -1378,9 +1436,14 @@
     padding: 36px 40px;
   }
 
+  .stageBeatsOverlay {
+    padding: max(32px, env(safe-area-inset-top)) 32px
+      max(40px, env(safe-area-inset-bottom));
+  }
+
   .stageTrack {
-    padding: 0 32px 128px;
-    gap: 38svh;
+    padding: 72px 32px 96px;
+    gap: 32px;
   }
 
   .stageBeat {
@@ -1471,6 +1534,37 @@
   .worldMedia {
     position: relative;
     height: clamp(280px, 58svh, 540px);
+    transform: none !important;
+  }
+
+  .stageLayers {
+    display: none;
+  }
+
+  .stageBeatsOverlay {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding: 40px 16px 64px;
+    background: var(--bg-sandstone);
+    pointer-events: auto;
+  }
+
+  .stageBeatsOverlay .stageBeat {
+    position: static;
+    grid-area: auto;
+    align-self: center;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+
+  .stageBeatsOverlay .stageHeroCard,
+  .stageBeatsOverlay .stageCard {
+    box-shadow: none;
   }
 
   .worldQuote {

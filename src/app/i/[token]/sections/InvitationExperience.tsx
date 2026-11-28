@@ -6,7 +6,7 @@ import type { Invitation } from "@/content/invitation";
 import styles from "../invitation.module.css";
 import CoverGate from "./CoverGate";
 import WorldWalkthrough from "./WorldWalkthrough";
-import CoupleStage from "./CoupleStage";
+import Countdown from "./Countdown";
 import LoveStorySection from "./LoveStorySection";
 import GalleryGrid from "./GalleryGrid";
 import RsvpForm from "./RsvpForm";
@@ -61,6 +61,99 @@ export default function InvitationExperience({
   );
 
   const bands: SheetBand[] = [];
+
+  if (invitation.events.length > 0 || invitation.liveStream) {
+    bands.push({
+      key: "events",
+      id: "events",
+      headingId: "events-heading",
+      content: (
+        <div className={styles.sheetCentered}>
+          <h2 id="events-heading" className={styles.bandHeading}>
+            Wedding Events
+          </h2>
+          <div className={styles.eventList}>
+            {invitation.events.map((event) => (
+              <div key={event.name} className={styles.eventItem}>
+                <h3 className={styles.eventName}>{event.name}</h3>
+                {event.dateDisplay && (
+                  <p className={styles.eventDate}>{event.dateDisplay}</p>
+                )}
+                <p className={styles.eventTime}>{event.time}</p>
+                <p className={styles.eventVenue}>{event.venue}</p>
+                <p className={styles.eventAddress}>{event.address}</p>
+                {event.mapUrl && (
+                  <a
+                    href={event.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.eventMapLink}
+                  >
+                    Open Maps
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+          {invitation.liveStream && (
+            <div className={styles.liveStream}>
+              <h3 className={styles.liveStreamTitle}>{invitation.liveStream.title}</h3>
+              <p className={styles.liveStreamNote}>{invitation.liveStream.note}</p>
+              <a
+                href={invitation.liveStream.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.liveStreamLink}
+              >
+                Watch Live
+              </a>
+            </div>
+          )}
+        </div>
+      ),
+    });
+  }
+
+  bands.push({
+    key: "countdown",
+    headingId: "countdown-heading",
+    content: (
+      <div className={styles.sheetCentered}>
+        <h2 id="countdown-heading" className={styles.bandHeading}>
+          Save the Date
+        </h2>
+        <div className={styles.countdownWrap}>
+          <Countdown invitation={invitation} styles={styles} />
+        </div>
+      </div>
+    ),
+  });
+
+  bands.push({
+    key: "dress-code",
+    headingId: "dress-code-heading",
+    content: (
+      <div className={styles.sheetCentered}>
+        <h2 id="dress-code-heading" className={styles.bandHeading}>
+          {invitation.dressCode.title}
+        </h2>
+        <p className={styles.dressCodeText}>{invitation.dressCode.text}</p>
+        <ul className={styles.swatchList}>
+          {invitation.dressCode.swatches.map((swatch) => (
+            <li key={swatch.name} className={styles.swatchItem}>
+              <span
+                className={styles.swatchCircle}
+                style={{ backgroundColor: swatch.hex }}
+                title={swatch.name}
+                aria-hidden="true"
+              />
+              <span className={styles.swatchName}>{swatch.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ),
+  });
 
   if (invitation.story.length > 0) {
     bands.push({
@@ -157,6 +250,22 @@ export default function InvitationExperience({
     });
   }
 
+  bands.push({
+    key: "closing",
+    headingId: "closing-heading",
+    content: (
+      <div className={styles.sheetCentered}>
+        <h2 id="closing-heading" className={styles.closingGreeting}>
+          {invitation.closing.greeting}
+        </h2>
+        <p className={styles.closingMessage}>{invitation.closing.message}</p>
+        <p className={styles.closingSignature}>
+          {invitation.couple.partner1} &amp; {invitation.couple.partner2}
+        </p>
+      </div>
+    ),
+  });
+
   const footerToneClass =
     bands.length % 2 === 0 ? styles.bandIvory : styles.bandSandstone;
 
@@ -176,13 +285,10 @@ export default function InvitationExperience({
 
       <div inert={!opened} aria-hidden={!opened}>
         <WorldWalkthrough
-          media={invitation.media.world}
-          quote={invitation.quote}
+          invitation={invitation}
           registerPrime={registerPrime}
           styles={styles}
         />
-
-        <CoupleStage invitation={invitation} styles={styles} />
 
         <div className={styles.sheet}>
           {bands.map((band, index) => {
