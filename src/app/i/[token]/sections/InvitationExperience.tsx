@@ -174,49 +174,51 @@ export default function InvitationExperience({
         styles={styles}
       />
 
-      <WorldWalkthrough
-        media={invitation.media.world}
-        quote={invitation.quote}
-        registerPrime={registerPrime}
-        styles={styles}
-      />
+      <div inert={!opened} aria-hidden={!opened}>
+        <WorldWalkthrough
+          media={invitation.media.world}
+          quote={invitation.quote}
+          registerPrime={registerPrime}
+          styles={styles}
+        />
 
-      <CoupleStage invitation={invitation} styles={styles} />
+        <CoupleStage invitation={invitation} styles={styles} />
 
-      <div className={styles.sheet}>
-        {bands.map((band, index) => {
-          const toneClass =
-            index % 2 === 0 ? styles.bandIvory : styles.bandSandstone;
-          const bandClass = `${styles.band} ${toneClass}`;
+        <div className={styles.sheet}>
+          {bands.map((band, index) => {
+            const toneClass =
+              index % 2 === 0 ? styles.bandIvory : styles.bandSandstone;
+            const bandClass = `${styles.band} ${toneClass}`;
 
-          if (band.asDiv) {
+            if (band.asDiv) {
+              return (
+                <div key={band.key} id={band.id} className={bandClass}>
+                  <div className={styles.bandInner}>{band.content}</div>
+                </div>
+              );
+            }
+
             return (
-              <div key={band.key} id={band.id} className={bandClass}>
+              <section
+                key={band.key}
+                id={band.id}
+                className={bandClass}
+                aria-labelledby={band.headingId}
+              >
                 <div className={styles.bandInner}>{band.content}</div>
-              </div>
+              </section>
             );
-          }
+          })}
 
-          return (
-            <section
-              key={band.key}
-              id={band.id}
-              className={bandClass}
-              aria-labelledby={band.headingId}
-            >
-              <div className={styles.bandInner}>{band.content}</div>
-            </section>
-          );
-        })}
-
-        <footer className={`${styles.footer} ${footerToneClass}`}>
-          <div className={styles.footerInner}>
-            <p className={styles.footerNames}>
-              {invitation.couple.partner1} &amp; {invitation.couple.partner2}
-            </p>
-            <p className={styles.footerDate}>{invitation.dateDisplay}</p>
-          </div>
-        </footer>
+          <footer className={`${styles.footer} ${footerToneClass}`}>
+            <div className={styles.footerInner}>
+              <p className={styles.footerNames}>
+                {invitation.couple.partner1} &amp; {invitation.couple.partner2}
+              </p>
+              <p className={styles.footerDate}>{invitation.dateDisplay}</p>
+            </div>
+          </footer>
+        </div>
       </div>
     </main>
   );

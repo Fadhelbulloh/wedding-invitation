@@ -39,6 +39,8 @@ export default function WorldWalkthrough({
   const primedRef = useRef(false);
   const atEndRef = useRef(false);
   const syncFrameRef = useRef<(() => void) | null>(null);
+  const gestureCleanupRef = useRef<(() => void) | null>(null);
+  const attachGesturePrimeRef = useRef<(() => void) | null>(null);
 
   const [motionMode, setMotionMode] = useState<"pending" | "full" | "reduced">("pending");
   const [useMobile, setUseMobile] = useState<boolean | null>(null);
@@ -73,9 +75,13 @@ export default function WorldWalkthrough({
         .then(() => {
           video.pause();
           primedRef.current = true;
+          gestureCleanupRef.current?.();
+          gestureCleanupRef.current = null;
           syncFrameRef.current?.();
         })
-        .catch(() => {});
+        .catch(() => {
+          attachGesturePrimeRef.current?.();
+        });
     });
     return () => {
       registerPrime(() => {});
@@ -91,6 +97,7 @@ export default function WorldWalkthrough({
 
   useEffect(() => {
     if (!videoSrc) {
+      primedRef.current = false;
       setBlobUrl(null);
       setVideoReady(false);
       return;
@@ -100,6 +107,7 @@ export default function WorldWalkthrough({
     let objectUrl: string | null = null;
     const controller = new AbortController();
 
+    primedRef.current = false;
     setVideoReady(false);
     setBlobUrl(null);
 
@@ -123,6 +131,55 @@ export default function WorldWalkthrough({
       }
     };
   }, [videoSrc]);
+
+  useEffect(() => {
+    const clearGestureListeners = () => {
+      gestureCleanupRef.current?.();
+      gestureCleanupRef.current = null;
+    };
+
+    if (motionMode !== "full" || !blobUrl) {
+      attachGesturePrimeRef.current = null;
+      clearGestureListeners();
+      return;
+    }
+
+    const video = videoRef.current;
+    if (!video) return;
+
+    const attachGestureListeners = () => {
+      if (primedRef.current || gestureCleanupRef.current) return;
+      const onGesture = () => {
+        clearGestureListeners();
+        if (primedRef.current) return;
+        video
+          .play()
+          .then(() => {
+            video.pause();
+            primedRef.current = true;
+            syncFrameRef.current?.();
+          })
+          .catch(() => {});
+      };
+      window.addEventListener("pointerdown", onGesture, { once: true, passive: true });
+      window.addEventListener("touchstart", onGesture, { once: true, passive: true });
+      gestureCleanupRef.current = () => {
+        window.removeEventListener("pointerdown", onGesture);
+        window.removeEventListener("touchstart", onGesture);
+      };
+    };
+
+    attachGesturePrimeRef.current = attachGestureListeners;
+
+    if (primeRequestedRef.current && !primedRef.current) {
+      attachGestureListeners();
+    }
+
+    return () => {
+      attachGesturePrimeRef.current = null;
+      clearGestureListeners();
+    };
+  }, [motionMode, blobUrl]);
 
   useEffect(() => {
     if (motionMode !== "full") return;
@@ -182,9 +239,13 @@ export default function WorldWalkthrough({
           .then(() => {
             video.pause();
             primedRef.current = true;
+            gestureCleanupRef.current?.();
+            gestureCleanupRef.current = null;
             scheduleTick();
           })
-          .catch(() => {});
+          .catch(() => {
+            attachGesturePrimeRef.current?.();
+          });
       }
       scheduleTick();
     };

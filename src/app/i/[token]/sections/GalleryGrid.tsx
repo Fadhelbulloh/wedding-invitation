@@ -75,19 +75,20 @@ export default function GalleryGrid({ images, styles }: GalleryGridProps) {
     return () => ctx.revert();
   }, [images]);
 
+  const isOpen = lightbox !== null;
+
   // Lock body scroll while lightbox is open
   useEffect(() => {
-    if (lightbox === null) return;
+    if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prevOverflow;
     };
-  }, [lightbox]);
+  }, [isOpen]);
 
   // Move focus into lightbox on open and restore to opening trigger on close
   useEffect(() => {
-    const isOpen = lightbox !== null;
     if (isOpen && !wasOpenRef.current) {
       closeBtnRef.current?.focus();
     } else if (!isOpen && wasOpenRef.current) {
@@ -97,7 +98,7 @@ export default function GalleryGrid({ images, styles }: GalleryGridProps) {
       }
     }
     wasOpenRef.current = isOpen;
-  }, [lightbox]);
+  }, [isOpen]);
 
   // Keyboard navigation while lightbox is open
   useEffect(() => {

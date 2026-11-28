@@ -46,7 +46,7 @@ export default function CoverGate({
       inert={opened}
     >
       <picture>
-        <source media="(min-width: 768px)" srcSet={desktopPoster} />
+        <source media="(min-width: 768px) and (pointer: fine)" srcSet={desktopPoster} />
         <img
           src={mobilePoster}
           alt=""
