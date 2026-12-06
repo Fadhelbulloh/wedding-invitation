@@ -36,7 +36,7 @@ export default function RsvpForm({
             body: JSON.stringify({
               token,
               answers,
-              plusOneName: extra || null,
+               plusOneName: members.length === 1 && extra ? extra : null,
               message,
             }),
           });
@@ -69,14 +69,14 @@ export default function RsvpForm({
             </select>
           </label>
         ))}
-        <label>
+        {members.length === 1 && <label>
           Nama satu pendamping (opsional)
           <input
             maxLength={120}
             value={extra}
             onChange={(e) => setExtra(e.target.value)}
           />
-        </label>
+        </label>}
         <label>
           Pesan untuk kami berdua (opsional)
           <textarea

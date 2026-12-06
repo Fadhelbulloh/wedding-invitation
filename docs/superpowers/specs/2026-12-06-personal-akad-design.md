@@ -16,10 +16,10 @@ Each household’s own link opens its greeting. In admin choose a personal note 
 
 ## Replying and hosting
 
-Each named invitee can attend, decline or remain unanswered. The household may add **one** named plus-one in total, change that name or remove it. Reopening the same link shows the saved answers and permits edits. A message beside RSVP goes privately to the hosts. No public wishes wall. A failed save keeps the guest’s draft and offers a retry.
+Each named invitee can attend, decline or remain unanswered. Each invitation covers at most two people. A single named invitee may add, rename or remove one companion. Two named invitees have no companion slot. Reopening the same link shows the saved answers and permits edits. A message beside RSVP goes privately to the hosts. No public wishes wall. A failed save keeps the guest’s draft and offers a retry.
 
 In the existing admin area, Fadhel and Nadiya can edit and preview a household’s letter on a phone. Before saving a shared note, show the number of invitations using it; households with personal notes keep theirs. Admin can review attendance and private messages. Keep per-household data on the server and return only the household matched by the invitation token. Enforce the named roster and plus-one cap on every save.
 
 ## First working invitation
 
-Use one sample household with two named guests. From a phone, open directions, confirm one guest, leave the other undecided, add a plus-one and send a private message. Reopen the link and edit the reply. From admin, switch between the family and personal letters, preview the result and read the reply. Confirm keyboard access, reduced-motion behavior and usable content while media loads. Finish this path before adding other sections.
+Use one sample household with two named guests. From a phone, open directions, confirm one guest, leave the other undecided and send a private message. Try adding a companion on a separate single-person invitation. Reopen the link and edit the reply. From admin, switch between the family and personal letters, preview the result and read the reply. Confirm keyboard access, reduced-motion behavior and usable content while media loads. Finish this path before adding other sections.

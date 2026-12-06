@@ -14,7 +14,7 @@
 
 - Akad only: Saturday, 5 June 2027, 13:00 to 14:30 venue-local time, Masjid Darussalam. Use the supplied venue link. Never infer an arrival time.
 - Household greeting; personal, category or general letter. Humanizer for authored guest-facing copy. Preserve text the hosts save.
-- Immediate access to text, directions and RSVP. One named plus-one per household. Private messages to the hosts.
+- Immediate access to text, directions and RSVP. Maximum two people per invitation; only a one-person roster can add one companion. Private messages to the hosts.
 - Read the applicable installed Next.js guides before editing code. Use temporary `DATA_DIR` fixtures for tests. Never overwrite real guest data.
 - For SDD use Neon High or Neon Medium workers/reviewers. Keep screenshots local; delegate large visual contexts per the agreed workflow and limit image reads to checked JPEG contact sheets ≤50 KB.
 
@@ -50,7 +50,7 @@
 - [ ] With a two-person fixture, check the old page against the brief: personal greeting, correct single event, directions, individual responses. Record the missing behaviors before replacement.
 - [ ] Render `PersonalLetter({greeting, note, signOff})` as HTML with the burgundy/paper date panel and still `05/06`. Use the approved date/time, map URL and mixed-language copy. Disconnect old walkthrough, event sheet and approved-message loading from this route. Never serialize other households, shared templates or host-only category fields.
 - [ ] Connect the form to task 2, prefill saved answers, label each person, give the message its own private field, display save/retry status accessibly and keep input after failure. The same link must allow editing.
-- [ ] Test at 390px: save one attending, one unanswered, one plus-one and a message. Reopen; change or remove the plus-one; simulate a failed save and retry. Load household B and check rendered HTML and page data for absence of household A’s details. Run `make lint`; commit the guest flow.
+- [ ] Test at 390px: save one attending, one unanswered and a message. On a separate single-person invitation, add, change or remove the companion; simulate a failed save and retry. Load household B and check rendered HTML and page data for absence of household A’s details. Run `make lint`; commit the guest flow.
 
 ## Task 4: Host editing and private review
 

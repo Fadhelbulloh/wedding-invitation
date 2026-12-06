@@ -28,12 +28,13 @@ test("whole-household updates preserve unanswered guests and isolate private not
   );
   const r = {
     answers: { a: "attend", b: "unanswered" },
-    plusOneName: "C",
+    plusOneName: null,
     message: "private",
   };
   await saveHouseholdReply("one", r);
   await saveHouseholdReply("one", r);
   for (const bad of [
+    { plusOneName: "Third guest" },
     { plusOneName: ["C", "D"] },
     { answers: { a: "attend", c: "decline" } },
     { answers: { a: "maybe", b: "attend" } },
@@ -44,8 +45,8 @@ test("whole-household updates preserve unanswered guests and isolate private not
   await assert.rejects(saveHouseholdReply("missing", r));
   assert.deepEqual(await readHouseholdReply("one"), r);
   assert.equal(await readHouseholdReply("two"), null);
-  for (const name of ["D", null]) {
-    await saveHouseholdReply("one", { ...r, plusOneName: name });
-    assert.equal((await readHouseholdReply("one"))?.plusOneName, name);
+  for (const name of ["C", "D", null]) {
+    await saveHouseholdReply("two", { ...r, answers: { "member-1": "attend" }, plusOneName: name });
+    assert.equal((await readHouseholdReply("two"))?.plusOneName, name);
   }
 });

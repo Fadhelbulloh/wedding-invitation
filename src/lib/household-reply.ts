@@ -28,6 +28,8 @@ export async function saveHouseholdReply(
   if (!record(input)) throw new Error("invalid reply");
   const { answers, plusOneName, message } = input;
   if (
+    h.members.length < 1 || h.members.length > 2 ||
+    (h.members.length === 2 && plusOneName !== null && plusOneName !== "") ||
     !record(answers) ||
     Object.keys(answers).length !== h.members.length ||
     !h.members.every(
