@@ -1,1 +1,127 @@
-.paper{margin:auto;max-width:54rem;background:#fffaf0;color:#302222;font:1.05rem/1.55 system-ui,sans-serif}.cover{background:#542638;color:#fff4df;text-align:center;padding:1.25rem clamp(1.5rem,5vw,4rem) 1.4rem}.mast,.actions{display:flex;align-items:center;justify-content:space-between;gap:1rem}.date{font:normal clamp(6rem,22vw,12rem)/1 Georgia,serif;letter-spacing:-.08em;padding:.05em .08em}.date i{font-size:.66em}.letter,.details,.form{padding:clamp(1.4rem,4vw,3rem) clamp(1.5rem,7vw,5rem)}.letter h1,.paper h2{font:normal clamp(2rem,5vw,3.6rem)/1.06 Georgia,serif;letter-spacing:-.045em}.letter p{max-width:40ch;white-space:pre-line;margin-top:1rem;overflow-wrap:anywhere}.letter h1{overflow-wrap:anywhere}.signature{font:italic 1.75rem Georgia,serif;color:#542638}.details{background:#f0e8d9}.details h2,.form h2{font-size:clamp(1.6rem,4vw,2.5rem)}.details p{margin-bottom:.45rem}.actions{justify-content:flex-start;flex-wrap:wrap;margin-top:1rem}.actions a{color:#542638;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}.button,.actions .button{display:inline-block;background:#542638;color:white;padding:.65rem 1rem;border:0;font:inherit;cursor:pointer;text-decoration:none}.form fieldset{border:none;padding:0}.form label{display:block;margin:1rem 0}.form select,.form input,.form textarea{display:block;width:100%;max-width:32rem;margin-top:.25rem;padding:.65rem;border:1px solid #94877e;background:white;color:#302222;font:inherit}.form p{margin-top:.8rem}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.paper :focus-visible{outline:3px solid #955c27;outline-offset:3px}
+.paper {
+  margin: auto;
+  max-width: 54rem;
+  background: #fffaf0;
+  color: #302222;
+  font:
+    1.05rem/1.55 system-ui,
+    sans-serif;
+}
+.cover {
+  background: #542638;
+  color: #fff4df;
+  text-align: center;
+  padding: 1.25rem clamp(1.5rem, 5vw, 4rem) 1.4rem;
+}
+.mast,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.date {
+  font:
+    normal clamp(6rem, 22vw, 12rem)/1 Georgia,
+    serif;
+  letter-spacing: -0.08em;
+  padding: 0.05em 0.08em;
+}
+.date i {
+  font-size: 0.66em;
+}
+.letter,
+.details,
+.form {
+  padding: clamp(1.4rem, 4vw, 3rem) clamp(1.5rem, 7vw, 5rem);
+}
+.letter h1,
+.paper h2 {
+  font:
+    normal clamp(2rem, 5vw, 3.6rem)/1.06 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.letter p {
+  max-width: 40ch;
+  white-space: pre-line;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.letter h1 {
+  overflow-wrap: anywhere;
+}
+.signature {
+  font:
+    italic 1.75rem Georgia,
+    serif;
+  color: #542638;
+}
+.details {
+  background: #f0e8d9;
+}
+.details h2,
+.form h2 {
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+}
+.details p {
+  margin-bottom: 0.45rem;
+}
+.actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.actions a {
+  color: #542638;
+  text-underline-offset: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.button,
+.actions .button {
+  display: inline-block;
+  background: #542638;
+  color: white;
+  padding: 0.65rem 1rem;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.form fieldset {
+  border: none;
+  padding: 0;
+}
+.form label {
+  display: block;
+  margin: 1rem 0;
+}
+.form select,
+.form input,
+.form textarea {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  margin-top: 0.25rem;
+  padding: 0.65rem;
+  border: 1px solid #94877e;
+  background: white;
+  color: #302222;
+  font: inherit;
+}
+.form p {
+  margin-top: 0.8rem;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.paper :focus-visible {
+  outline: 3px solid #955c27;
+  outline-offset: 3px;
+}
