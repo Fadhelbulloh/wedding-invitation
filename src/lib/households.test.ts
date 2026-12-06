@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { loadHousehold, readNotes, resolveNote } from './households.ts';
+import { loadHousehold, readNotes, resolveNote, countAffected } from './households.ts';
 
 test('legacy links remain readable; note selection never destroys the personal draft', async t => {
   const dir = await mkdtemp(path.join(tmpdir(),'letter-')); const prev=process.env.DATA_DIR;
@@ -16,4 +16,6 @@ test('legacy links remain readable; note selection never destroys the personal d
   const custom={...h,category:'family',personalNote:'custom',noteMode:'personal' as const};
   assert.equal(resolveNote(custom,notes),'custom'); assert.equal(resolveNote({...custom,noteMode:'default'},notes),'family');
   assert.equal(resolveNote({...custom,noteMode:'default',category:'other'},notes),'general'); assert.equal(custom.personalNote,'custom');
+  assert.equal(countAffected('family',[custom,{...custom,noteMode:'default'},h],notes),1);
+  assert.equal(countAffected(null,[custom,{...custom,noteMode:'default'},h],notes),1);
 });

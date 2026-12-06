@@ -10,6 +10,6 @@ export default async function InvitationPage({params}:{params:Promise<{token:str
   const {token}=await params;
   const h=await loadHousehold(token); if(!h) notFound();
   const [notes,reply]=await Promise.all([readNotes(),readHouseholdReply(token)]);
-  return <main className={styles.paper}><PersonalLetter greeting={h.greeting} note={resolveNote(h,notes)} />
+  return <main className={styles.paper}><PersonalLetter greeting={h.greeting} note={resolveNote(h,notes)} signOff={notes.signOff} />
     <RsvpForm token={token} members={h.members} reply={reply}/></main>;
 }
