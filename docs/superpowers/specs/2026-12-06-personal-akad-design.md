@@ -23,3 +23,19 @@ In the existing admin area, Fadhel and Nadiya can edit and preview a householdâ€
 ## First working invitation
 
 Use one sample household with two named guests. From a phone, open directions, confirm one guest, leave the other undecided and send a private message. Try adding a companion on a separate single-person invitation. Reopen the link and edit the reply. From admin, switch between the family and personal letters, preview the result and read the reply. Confirm keyboard access, reduced-motion behavior and usable content while media loads. Finish this path before adding other sections.
+
+## Revision, 6 December 2026: the envelope design
+
+The couple reviewed a full phone mockup (`.superpowers/venue-study/amplop.html`, the visual reference for everything below) and approved it. It replaces the plain cover described in "Opening the letter". Everything under "Replying and hosting" still applies.
+
+**Envelope.** The page opens on a burgundy envelope addressed to the household ("Untuk" plus the invitee names). Scrolling opens the flap and four cards rise out in order: the `05/06` date card, then gapura, teras and meja akad photos with captions. The opening lasts four screens of scroll. A "Langsung ke surat" link is always visible and skips it. This supersedes the earlier rule that the letter is on screen at page open: the skip link is how a guest reaches it immediately.
+
+**Letter.** Three photos of the couple sit above the greeting as a stack of taped polaroids. A guest can swipe a photo sideways to send it to the back of the stack, or tap it to bring it forward. A one-line hint and a small nudge explain this and disappear after the first touch. Vertical scrolling must keep working when a finger starts on a photo. The photos are decoration: the letter reads completely without them. No device-shake interaction.
+
+**Location.** An illustrated map, with a small car that follows a path to the mosque as the guest scrolls. It is labelled as an illustration, not the real route. The time is set large. "Buka peta" still opens the venue link.
+
+**RSVP.** Each named invitee is a card with three choices: Bisa hadir, Tidak bisa, Belum tahu. Choosing "Bisa hadir" stamps the card. The message field looks like ruled paper. A wax seal appears only after the server confirms the save. A single-name invitation keeps its companion field.
+
+**Photos.** Hosts upload and replace all six photos (gapura, teras, meja, and three of the couple) from admin on a phone. Photos live in the server data directory and are never committed to git. A slot with no upload is simply left out of the page; the date card always shows. Uploads are shrunk in the browser before sending, which also drops location metadata.
+
+**Motion.** Raea stays limited to the existing date fold and ink sign-off. Everything else is CSS. With reduced motion, the envelope is skipped, the cards and photos appear as a static column, and the car is shown already arrived.
