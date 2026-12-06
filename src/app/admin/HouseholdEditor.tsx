@@ -13,6 +13,7 @@ import type { PhotoUrls } from "@/lib/photos";
 import PersonalLetter from "../i/[token]/sections/PersonalLetter";
 import EnvelopeEditor from "./EnvelopeEditor";
 import GiftEditor from "./GiftEditor";
+import MusicManager from "./MusicManager";
 import PhotoManager from "./PhotoManager";
 import { storeLetter, storeShared, storeSignOff } from "./actions";
 import styles from "../i/[token]/letter.module.css";
@@ -22,6 +23,7 @@ type Props = {
   notes: Notes;
   replies: Record<string, HouseholdReply>;
   photos: PhotoUrls;
+  music: string | null;
 };
 export default function HouseholdEditor(props: Props) {
   const entries = Object.entries(props.households);
@@ -47,6 +49,7 @@ export default function HouseholdEditor(props: Props) {
         )}
       </section>
       <PhotoManager photos={props.photos} />
+      <MusicManager music={props.music} />
       <EnvelopeEditor cards={envelope} onChange={setEnvelope} />
       <GiftEditor gifts={giftAccounts(props.notes)} />
       {token && (

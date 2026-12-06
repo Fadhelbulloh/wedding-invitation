@@ -10,8 +10,8 @@ export default function GiftCards({ accounts }: { accounts: Gift[] }) {
     <section className={styles.gift} aria-label="Hadiah">
       <h2>Hadiah</h2>
       <p>
-        Doa dan restu sudah lebih dari cukup bagi kami. Kalau tetap ingin
-        memberi hadiah, bisa lewat rekening ini.
+        Kehadiran Anda adalah anugerah terbesar. Jika Anda ingin memberikan
+        tanda kasih, detailnya dapat dilihat di bawah ini.
       </p>
       <details>
         <summary>Lihat rekening</summary>

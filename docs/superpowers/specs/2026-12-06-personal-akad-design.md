@@ -67,3 +67,10 @@ The couple asked for the parts a guest expects from an Indonesian wedding invita
 - Gift section between RSVP and hashtag. Up to two bank accounts (bank, number, holder) set in admin and stored in `letter-notes.json` under `gifts`; with none set the section is not rendered. Accounts stay folded behind "Lihat rekening"; opening it deals out drawn bank cards (no bank logos) with a "Salin nomor" button each.
 - Credit under the hashtag: "Undangan ini kami buat sendiri. Backend: Fadhel · Frontend: Nadiya".
 
+## Revision, 6 December 2026: Google Calendar, song, credit wording
+
+- Calendar: the main button opens Google Calendar's prefilled event page; a small link below still offers `/akad.ics` for other calendars.
+- Song: hosts upload one MP3 (10 MB at most) in admin, stored as `music.mp3` in the data folder and served at `/music` only with an invitation token or the admin session. It loops, starts on the guest's first tap (browsers block sound before that), pauses while the page is in the background, and a fixed round button mutes it. Without a song there is no button.
+- Gift intro: "Kehadiran Anda adalah anugerah terbesar. Jika Anda ingin memberikan tanda kasih, detailnya dapat dilihat di bawah ini."
+- Credit: "Made with love (and a few bugs) by Fadhel & Nadiya."
+

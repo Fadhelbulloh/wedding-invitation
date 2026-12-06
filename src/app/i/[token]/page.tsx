@@ -2,9 +2,11 @@ import { notFound } from "next/navigation";
 import { loadHousehold, readNotes, resolveNote } from "@/lib/households";
 import { envelopeCards, giftAccounts } from "@/lib/letter";
 import { readHouseholdReply } from "@/lib/household-reply";
+import { musicUrl } from "@/lib/music";
 import { listPhotos } from "@/lib/photos";
 import { invitation } from "@/content/invitation";
 import GiftCards from "./sections/GiftCards";
+import Music from "./sections/Music";
 import PersonalLetter from "./sections/PersonalLetter";
 import Reveal from "./sections/Reveal";
 import RsvpForm from "./sections/RsvpForm";
@@ -19,10 +21,11 @@ export default async function InvitationPage({
   const { token } = await params;
   const h = await loadHousehold(token);
   if (!h) notFound();
-  const [notes, reply, photos] = await Promise.all([
+  const [notes, reply, photos, music] = await Promise.all([
     readNotes(),
     readHouseholdReply(token),
     listPhotos(token),
+    musicUrl(token),
   ]);
   return (
     <main className={styles.paper}>
@@ -46,13 +49,11 @@ export default async function InvitationPage({
           er
         </Reveal>
         <p className={styles.credit}>
-          Undangan ini kami buat sendiri.
-          <small>
-            Backend: {invitation.couple.partner1} · Frontend:{" "}
-            {invitation.couple.partner2}
-          </small>
+          Made with love (and a few bugs) by {invitation.couple.partner1} &amp;{" "}
+          {invitation.couple.partner2}.
         </p>
       </footer>
+      {music && <Music src={music} />}
     </main>
   );
 }

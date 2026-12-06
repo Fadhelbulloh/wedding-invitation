@@ -1,4 +1,5 @@
 import { invitation } from "@/content/invitation";
+import { akadSpan } from "@/lib/akad-time";
 import { envelopeCards } from "@/lib/letter";
 import { PHOTO_SLOTS, type PhotoUrls } from "@/lib/photo-slots";
 import styles from "../letter.module.css";
@@ -131,9 +132,25 @@ export default function PersonalLetter({
           <a className={styles.go} href={event.mapUrl} referrerPolicy="no-referrer">
             Buka peta
           </a>
-          <a className={styles.go} href="/akad.ics">
-            Simpan ke kalender
+          <a
+            className={styles.go}
+            href={`https://calendar.google.com/calendar/render?${new URLSearchParams(
+              {
+                action: "TEMPLATE",
+                text: `${event.name} ${invitation.couple.partner2} & ${invitation.couple.partner1}`,
+                dates: akadSpan().join("/"),
+                location: event.venue,
+                details: event.mapUrl ?? "",
+              },
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Simpan ke Google Calendar
           </a>
+        </p>
+        <p className={styles.mapNote}>
+          Pakai kalender lain? <a href="/akad.ics">Unduh file kalender</a>.
         </p>
         <p className={styles.mapNote}>
           Gambar di atas ilustrasi, bukan rute sebenarnya.

@@ -501,6 +501,9 @@
   flex: 1;
   min-width: 0;
 }
+.details .mapNote a {
+  color: #e9c98f;
+}
 .goRow {
   display: flex;
   flex-wrap: wrap;
@@ -931,6 +934,35 @@
   }
 }
 
+/* Song switch, always within reach */
+.music {
+  position: fixed;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e9c98f;
+  border-radius: 50%;
+  background: #3d1a28;
+  color: #e9c98f;
+  font-size: 1.2rem;
+  line-height: 1;
+  box-shadow: 0 4px 14px #32132255;
+  cursor: pointer;
+}
+.music[aria-pressed="false"] {
+  background:
+    linear-gradient(to top right, transparent 47%, #e9c98f 47% 53%, transparent 53%),
+    #3d1a28;
+  color: #e9c98f80;
+}
+.form audio {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+}
+
 /* Hashtag: the two initials carry the light */
 .tag {
   padding: 5rem 1rem 5.5rem;
@@ -968,12 +1000,6 @@
     0.85rem/1.7 system-ui,
     sans-serif;
   opacity: 0.8;
-}
-.credit small {
-  display: block;
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 .tag [data-rv="out"] b {
   transform: scale(0.6);
