@@ -3,17 +3,24 @@ import { redirect } from "next/navigation";
 import { expectedSession } from "@/lib/admin-auth";
 import { listHouseholds, readNotes } from "@/lib/households";
 import { listReplies } from "@/lib/household-reply";
+import { listPhotos } from "@/lib/photos";
 import HouseholdEditor from "./HouseholdEditor";
 
 export default async function AdminPage() {
   if ((await cookies()).get("admin_session")?.value !== expectedSession())
     redirect("/admin/login");
-  const [households, notes, replies] = await Promise.all([
+  const [households, notes, replies, photos] = await Promise.all([
     listHouseholds(),
     readNotes(),
     listReplies(),
+    listPhotos(),
   ]);
   return (
-    <HouseholdEditor households={households} notes={notes} replies={replies} />
+    <HouseholdEditor
+      households={households}
+      notes={notes}
+      replies={replies}
+      photos={photos}
+    />
   );
 }

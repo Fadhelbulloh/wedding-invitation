@@ -39,6 +39,11 @@ export type Invitation = {
     bride: PersonProfile;
   };
   events: InvitationEvent[];
+  venueCards: Array<{
+    slot: "gapura" | "teras" | "meja";
+    alt: string;
+    caption: string;
+  }>;
   liveStream?: {
     title: string;
     note: string;
@@ -122,6 +127,19 @@ export const invitation: Invitation = {
       venue: "Masjid Darussalam",
       address: "",
       mapUrl: "https://share.google/9ialYonZXzSt3g1AI",
+    },
+  ],
+  venueCards: [
+    {
+      slot: "gapura",
+      alt: "Gapura bunga di Masjid Darussalam",
+      caption: "Masuk lewat gapura ini",
+    },
+    { slot: "teras", alt: "Teras Masjid Darussalam", caption: "Teras masjid" },
+    {
+      slot: "meja",
+      alt: "Meja akad di depan mihrab",
+      caption: "Meja akad kami",
     },
   ],
   mapEmbedUrl: "https://www.google.com/maps/embed?pb=REPLACE_ME",

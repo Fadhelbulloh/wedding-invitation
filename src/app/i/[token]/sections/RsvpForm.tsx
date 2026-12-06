@@ -1,7 +1,16 @@
 "use client";
 import { useState } from "react";
 import type { HouseholdReply, Answer } from "@/lib/household-reply";
+import { invitation } from "@/content/invitation";
+import Reveal from "./Reveal";
 import styles from "../letter.module.css";
+
+const saved = "Jawaban tersimpan. Kalau rencana berubah, buka lagi tautan ini.";
+const choices: [Answer, string][] = [
+  ["attend", "Bisa hadir"],
+  ["decline", "Tidak bisa"],
+  ["unanswered", "Belum tahu"],
+];
 
 export default function RsvpForm({
   token,
@@ -24,7 +33,7 @@ export default function RsvpForm({
   return (
     <form
       id="rsvp"
-      className={styles.form}
+      className={`${styles.form} ${styles.rsvp}`}
       onChange={() => setStatus("")}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -41,9 +50,7 @@ export default function RsvpForm({
             }),
           });
           if (!res.ok) throw Error();
-          setStatus(
-            "Jawaban tersimpan. Kalau rencana berubah, buka lagi tautan ini.",
-          );
+          setStatus(saved);
         } catch {
           setStatus("Jawaban belum tersimpan. Coba kirim lagi, ya.");
         } finally {
@@ -51,23 +58,30 @@ export default function RsvpForm({
         }
       }}
     >
-      <h2>Siapa yang bisa hadir?</h2>
+      <Reveal as="h2">Siapa yang bisa hadir?</Reveal>
       <fieldset disabled={busy}>
         <legend className={styles.sr}>Jawaban keluarga</legend>
         {members.map((m) => (
-          <label key={m.id}>
-            {m.name}
-            <select
-              value={answers[m.id]}
-              onChange={(e) =>
-                setAnswers({ ...answers, [m.id]: e.target.value as Answer })
-              }
-            >
-              <option value="unanswered">Belum menjawab</option>
-              <option value="attend">Bisa hadir</option>
-              <option value="decline">Tidak bisa hadir</option>
-            </select>
-          </label>
+          <fieldset key={m.id} className={styles.who} data-answer={answers[m.id]}>
+            <legend>{m.name}</legend>
+            <div className={styles.pills}>
+              {choices.map(([value, label]) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name={`answer-${m.id}`}
+                    value={value}
+                    checked={answers[m.id] === value}
+                    onChange={() => setAnswers({ ...answers, [m.id]: value })}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+            <i className={styles.stamp} aria-hidden="true">
+              HADIR
+            </i>
+          </fieldset>
         ))}
         {members.length === 1 && <label>
           Nama satu pendamping (opsional)
@@ -86,9 +100,18 @@ export default function RsvpForm({
             onChange={(e) => setMessage(e.target.value)}
           />
         </label>
-        <button className={styles.button}>
-          {busy ? "Menyimpan…" : "Simpan jawaban"}
-        </button>
+        <div className={styles.send}>
+          <button className={styles.button}>
+            {busy ? "Menyimpan…" : "Simpan jawaban"}
+          </button>
+          <span
+            className={styles.seal}
+            data-on={status === saved ? "1" : ""}
+            aria-hidden="true"
+          >
+            {invitation.couple.partner1[0]}&amp;{invitation.couple.partner2[0]}
+          </span>
+        </div>
       </fieldset>
       <p role="status">{status}</p>
     </form>

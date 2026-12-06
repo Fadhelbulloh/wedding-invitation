@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { loadHousehold, readNotes, resolveNote } from "@/lib/households";
 import { readHouseholdReply } from "@/lib/household-reply";
+import { listPhotos } from "@/lib/photos";
 import PersonalLetter from "./sections/PersonalLetter";
 import RsvpForm from "./sections/RsvpForm";
 import styles from "./letter.module.css";
@@ -14,15 +15,18 @@ export default async function InvitationPage({
   const { token } = await params;
   const h = await loadHousehold(token);
   if (!h) notFound();
-  const [notes, reply] = await Promise.all([
+  const [notes, reply, photos] = await Promise.all([
     readNotes(),
     readHouseholdReply(token),
+    listPhotos(token),
   ]);
   return (
     <main className={styles.paper}>
       <PersonalLetter
         greeting={h.greeting}
         note={resolveNote(h, notes)}
+        addressee={h.members.map((m) => m.name).join(" & ")}
+        photos={photos}
         signOff={notes.signOff}
       />
       <RsvpForm token={token} members={h.members} reply={reply} />

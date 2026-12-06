@@ -7,7 +7,9 @@ import {
   type Notes,
 } from "@/lib/letter";
 import type { HouseholdReply } from "@/lib/household-reply";
+import type { PhotoUrls } from "@/lib/photos";
 import PersonalLetter from "../i/[token]/sections/PersonalLetter";
+import PhotoManager from "./PhotoManager";
 import { storeLetter, storeShared, storeSignOff } from "./actions";
 import styles from "../i/[token]/letter.module.css";
 
@@ -15,6 +17,7 @@ type Props = {
   households: Record<string, Household>;
   notes: Notes;
   replies: Record<string, HouseholdReply>;
+  photos: PhotoUrls;
 };
 export default function HouseholdEditor(props: Props) {
   const entries = Object.entries(props.households);
@@ -38,6 +41,7 @@ export default function HouseholdEditor(props: Props) {
           <p>Belum ada undangan.</p>
         )}
       </section>
+      <PhotoManager photos={props.photos} />
       {token && <Editor key={token} {...props} token={token} />}
     </main>
   );
@@ -47,6 +51,7 @@ function Editor({
   households,
   notes,
   replies,
+  photos,
 }: Props & { token: string }) {
   const h = households[token],
     r = replies[token];
@@ -204,6 +209,8 @@ function Editor({
         preview
         greeting={draft.greeting}
         note={resolveNote(draft, notes)}
+        addressee={h.members.map((m) => m.name).join(" & ")}
+        photos={photos}
         signOff={choice}
       />
     </>
