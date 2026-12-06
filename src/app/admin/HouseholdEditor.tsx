@@ -2,6 +2,7 @@
 import { useState } from "react";
 import {
   countAffected,
+  envelopeCards,
   resolveNote,
   type Household,
   type Notes,
@@ -9,6 +10,7 @@ import {
 import type { HouseholdReply } from "@/lib/household-reply";
 import type { PhotoUrls } from "@/lib/photos";
 import PersonalLetter from "../i/[token]/sections/PersonalLetter";
+import EnvelopeEditor from "./EnvelopeEditor";
 import PhotoManager from "./PhotoManager";
 import { storeLetter, storeShared, storeSignOff } from "./actions";
 import styles from "../i/[token]/letter.module.css";
@@ -22,6 +24,7 @@ type Props = {
 export default function HouseholdEditor(props: Props) {
   const entries = Object.entries(props.households);
   const [token, setToken] = useState(entries[0]?.[0]);
+  const [envelope, setEnvelope] = useState(() => envelopeCards(props.notes));
   return (
     <main className={styles.paper}>
       <section className={styles.form}>
@@ -42,7 +45,10 @@ export default function HouseholdEditor(props: Props) {
         )}
       </section>
       <PhotoManager photos={props.photos} />
-      {token && <Editor key={token} {...props} token={token} />}
+      <EnvelopeEditor cards={envelope} onChange={setEnvelope} />
+      {token && (
+        <Editor key={token} {...props} token={token} envelope={envelope} />
+      )}
     </main>
   );
 }
@@ -52,7 +58,8 @@ function Editor({
   notes,
   replies,
   photos,
-}: Props & { token: string }) {
+  envelope,
+}: Props & { token: string; envelope: ReturnType<typeof envelopeCards> }) {
   const h = households[token],
     r = replies[token];
   const [draft, setDraft] = useState(h),
@@ -211,6 +218,7 @@ function Editor({
         note={resolveNote(draft, notes)}
         addressee={h.members.map((m) => m.name).join(" & ")}
         photos={photos}
+        envelope={envelope}
         signOff={choice}
       />
     </>

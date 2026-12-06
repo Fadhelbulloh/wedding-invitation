@@ -1,4 +1,5 @@
 import { invitation } from "@/content/invitation";
+import { envelopeCards } from "@/lib/letter";
 import { PHOTO_SLOTS, type PhotoUrls } from "@/lib/photo-slots";
 import styles from "../letter.module.css";
 import Envelope from "./Envelope";
@@ -12,6 +13,7 @@ export default function PersonalLetter({
   note,
   addressee,
   photos,
+  envelope,
   signOff = "still",
   preview = false,
 }: {
@@ -19,12 +21,13 @@ export default function PersonalLetter({
   note: string;
   addressee: string;
   photos: PhotoUrls;
+  envelope: ReturnType<typeof envelopeCards>;
   signOff?: "ink" | "still";
   preview?: boolean;
 }) {
   const event = invitation.events[0];
   const names = `${invitation.couple.partner1} & ${invitation.couple.partner2}`;
-  const cards = invitation.venueCards.flatMap((c) => {
+  const cards = envelope.flatMap((c) => {
     const src = photos[c.slot];
     return src ? [{ src, alt: c.alt, caption: c.caption }] : [];
   });

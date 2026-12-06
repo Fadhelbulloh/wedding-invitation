@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { expectedSession } from "@/lib/admin-auth";
 import { editLetter, editNotes, listHouseholds } from "@/lib/households";
-import { countAffected } from "@/lib/letter";
+import { countAffected, validEnvelope } from "@/lib/letter";
 
 async function authorize() {
   if ((await cookies()).get("admin_session")?.value !== expectedSession())
@@ -58,5 +58,12 @@ export async function storeSignOff(choice: "still" | "ink") {
   await authorize();
   if (choice !== "still" && choice !== "ink") throw Error("Invalid sign-off");
   await editNotes((n) => ({ ...n, signOff: choice }));
+  revalidatePath("/admin");
+}
+export async function storeEnvelope(envelope: unknown) {
+  await authorize();
+  if (!validEnvelope(envelope)) throw Error("Invalid envelope");
+  const clean = envelope.map((e) => ({ slot: e.slot, caption: e.caption.trim() }));
+  await editNotes((n) => ({ ...n, envelope: clean }));
   revalidatePath("/admin");
 }

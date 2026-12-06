@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { loadHousehold, readNotes, resolveNote } from "@/lib/households";
+import { envelopeCards } from "@/lib/letter";
 import { readHouseholdReply } from "@/lib/household-reply";
 import { listPhotos } from "@/lib/photos";
 import { invitation } from "@/content/invitation";
@@ -29,6 +30,7 @@ export default async function InvitationPage({
         note={resolveNote(h, notes)}
         addressee={h.members.map((m) => m.name).join(" & ")}
         photos={photos}
+        envelope={envelopeCards(notes)}
         signOff={notes.signOff}
       />
       <RsvpForm token={token} members={h.members} reply={reply} />

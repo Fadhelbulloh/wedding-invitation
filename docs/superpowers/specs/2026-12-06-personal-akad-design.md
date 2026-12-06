@@ -54,3 +54,10 @@ The couple asked for the parts a guest expects from an Indonesian wedding invita
 
 **Location.** The map is redrawn from the real street layout in the invitation's colours: Jl. Wisata Utama from the south roundabout, past the middle roundabout, north to the mosque. No map provider imagery. The car starts when the middle of the map is at 85% of the screen height and arrives when it reaches 40%, so the trip is still running when the map is centred. Still labelled as an illustration.
 
+## Revision, 6 December 2026: calendar, seal, envelope order (design name: minimalist-2d)
+
+- "Simpan ke kalender" beside "Buka peta" serves `/akad.ics` (5 June 2027, 13:00 to 14:30 Jakarta time). The file carries no guest data, so it needs no token.
+- The RSVP wax seal reads `NF` in the hashtag's gold.
+- Hosts set the order and caption of the three envelope photos in admin ("Foto di amplop"). Stored in `letter-notes.json` under `envelope`; missing or damaged entries fall back to the defaults. Captions are at most 60 characters. The admin preview follows the draft before saving.
+- This design is tagged `minimalist-2d` in git, as the base for later design directions.
+
