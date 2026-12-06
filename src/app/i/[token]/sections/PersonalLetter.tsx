@@ -42,6 +42,19 @@ export default function PersonalLetter({
         cards={cards}
         preview={preview}
       />
+      <section id="pembuka" className={styles.opening} aria-label="Pembuka">
+        <Reveal as="p" className={styles.salam}>
+          {invitation.opening.salam}
+        </Reveal>
+        <Reveal as="p" className={styles.ayah} lang="ar" dir="rtl">
+          {invitation.opening.ayah}
+        </Reveal>
+        <Reveal as="p" className={styles.meaning}>
+          {invitation.opening.meaning}
+          <cite>{invitation.opening.source}</cite>
+        </Reveal>
+        <Reveal as="p">{invitation.opening.welcome}</Reveal>
+      </section>
       <article id="surat" className={styles.letter}>
         <PhotoStack
           key={couple.join()}
@@ -61,6 +74,48 @@ export default function PersonalLetter({
           )}
         </Reveal>
       </article>
+      <section className={styles.pair} aria-label="Mempelai">
+        {invitation.people.map((person, i) => {
+          const at = person.fullName.indexOf(person.call);
+          return (
+            <Reveal key={person.call}>
+              {i > 0 && (
+                <span className={styles.amp} aria-hidden="true">
+                  &amp;
+                </span>
+              )}
+              <h2 aria-label={`${person.fullName}, ${person.degree}`}>
+                {person.fullName.slice(0, at)}
+                <b>{person.fullName[at]}</b>
+                {person.fullName.slice(at + 1)}
+                <small>{person.degree}</small>
+              </h2>
+              <p>{person.parents}</p>
+            </Reveal>
+          );
+        })}
+      </section>
+      <section className={styles.journey} aria-label="Perjalanan kami">
+        <Reveal as="h2">Perjalanan kami</Reveal>
+        <ol>
+          {invitation.journey.map((step) => {
+            const src = step.slot && photos[step.slot];
+            return (
+              <li key={step.when}>
+                <Reveal>
+                  <h3>{step.when}</h3>
+                  {src && (
+                    <figure>
+                      <img src={src} alt={`${names}, ${step.when}`} />
+                    </figure>
+                  )}
+                  <p>{step.text}</p>
+                </Reveal>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
       <section className={styles.details} aria-label="Waktu dan lokasi">
         <Reveal as="h2">{event.venue}</Reveal>
         <RouteMap label={`Ilustrasi perjalanan menuju ${event.venue}`} />

@@ -81,7 +81,7 @@ export default function Envelope({
         {!preview && (
           <div className={styles.top}>
             <span className={styles.mast}>{names}</span>
-            <a href="#surat">Langsung ke surat</a>
+            <a href="#pembuka">Langsung ke surat</a>
           </div>
         )}
         <figure className={`${styles.card} ${styles.dateCard}`} style={place(0)}>

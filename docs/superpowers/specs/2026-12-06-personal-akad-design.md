@@ -36,6 +36,21 @@ The couple reviewed a full phone mockup (`.superpowers/venue-study/amplop.html`,
 
 **RSVP.** Each named invitee is a card with three choices: Bisa hadir, Tidak bisa, Belum tahu. Choosing "Bisa hadir" stamps the card. The message field looks like ruled paper. A wax seal appears only after the server confirms the save. A single-name invitation keeps its companion field.
 
-**Photos.** Hosts upload and replace all nine photos (gapura, teras, meja, and up to six of the couple) from admin on a phone. Photos live in the server data directory and are never committed to git. A slot with no upload is simply left out of the page; the date card always shows. Uploads are shrunk in the browser before sending, which also drops location metadata.
+**Photos.** Hosts upload and replace all twelve photos (gapura, teras, meja, up to six of the couple, and three for the journey) from admin on a phone. Photos live in the server data directory and are never committed to git. A slot with no upload is simply left out of the page; the date card always shows. Uploads are shrunk in the browser before sending, which also drops location metadata.
 
 **Motion.** Raea stays limited to the existing date fold and ink sign-off. Everything else is CSS. With reduced motion, the envelope is skipped, the cards and photos appear as a static column, and the car is shown already arrived.
+
+## Revision, 6 December 2026: opening, couple, journey, real route
+
+The couple asked for the parts a guest expects from an Indonesian wedding invitation, without losing the plain look. Page order is now: envelope, opening, personal letter, couple, journey, location, RSVP, hashtag.
+
+**Approaches.** One: the usual template, a framed section per topic with ornaments and portraits. Rejected, because it would look like every other online invitation. Two: put everything inside the letter. Rejected, because the letter is personal per household and would get long. Three, chosen: short typographic sections that reuse what the page already has (Georgia italic, burgundy and cream alternating, gold initials, taped polaroids, a line that draws on scroll).
+
+**Opening.** Salam, QS Ar-Rum 21 in Arabic with the Indonesian meaning, and one formal sentence of welcome from the couple. The envelope skip link lands here.
+
+**Couple.** Nadiya Ivana Dewi, S.Tr.Kom., daughter of Bapak Antonius Dahlan and Ibu Tanti Karianti. Mohammad Fadhel Hasbullah, S.Tr.Kom., son of Alm. Bapak Hendri Hairulsyah and Ibu Sherry Suryantie. Type only, no portraits. The N of Nadiya and the F of Fadhel are large and gold, matching the hashtag.
+
+**Journey.** Four points on one vertical line that draws as the guest scrolls: 19 September 2018 (met at the himpunan orientation, grew close when Nadiya served in the himpunan), 2020 and 2021 (Fadhel backend, Nadiya frontend, a complete IT team, helping family and saving), February 2027 (the two families met), 5 June 2027 (akad). The first three may each carry one photo, uploaded from admin as `journey-1` to `journey-3`; a point without a photo shows text only. The sentences live in code.
+
+**Location.** The map is redrawn from the real street layout in the invitation's colours: Jl. Wisata Utama from the south roundabout, past the middle roundabout, north to the mosque. No map provider imagery. The car starts when the middle of the map is at 85% of the screen height and arrives when it reaches 40%, so the trip is still running when the map is centred. Still labelled as an illustration.
+

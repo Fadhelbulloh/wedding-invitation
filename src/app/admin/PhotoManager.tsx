@@ -13,6 +13,9 @@ const labels: [PhotoSlot, string][] = [
   ["couple-4", "Foto berdua 4"],
   ["couple-5", "Foto berdua 5"],
   ["couple-6", "Foto berdua 6"],
+  ["journey-1", "Perjalanan: 2018"],
+  ["journey-2", "Perjalanan: 2020 dan 2021"],
+  ["journey-3", "Perjalanan: Februari 2027"],
 ];
 
 // Shrinking in the browser keeps uploads small and drops EXIF (location) data.

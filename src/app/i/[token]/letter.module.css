@@ -440,19 +440,26 @@
 .map {
   display: block;
   width: 100%;
-  max-width: 26rem;
+  max-width: 22rem;
   margin: 1.3rem 0 0.6rem;
 }
 .map path {
   fill: none;
   stroke-linecap: round;
 }
+.map text {
+  fill: #fff8eb;
+  opacity: 0.65;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
 .pulse {
   fill: none;
   stroke: #e9c98f;
   stroke-width: 2;
   opacity: 0;
-  transform-origin: 296px 52px;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 .map[data-arrived="1"] .pulse {
   animation: pulse 1.6s ease-out infinite;
@@ -628,6 +635,176 @@
 .seal[data-on="1"] {
   transform: rotate(-8deg);
   transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+/* Opening prayer */
+.opening {
+  padding: 4.5rem 1.6rem 3rem;
+  text-align: center;
+}
+.opening p {
+  margin: 2rem auto 0;
+  max-width: 34ch;
+}
+.opening .salam {
+  margin-top: 0;
+  font:
+    italic 1.3rem/1.35 Georgia,
+    serif;
+  color: #542638;
+}
+.opening .ayah {
+  font-size: 1.55rem;
+  line-height: 2.15;
+  color: #542638;
+}
+.opening .meaning {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+.opening cite {
+  display: block;
+  margin-top: 0.7rem;
+  font-style: normal;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #542638;
+}
+
+/* Bride and groom */
+.pair {
+  padding: 4rem 1.5rem;
+  text-align: center;
+  background: #542638;
+  color: #fff8eb;
+}
+.pair h2 {
+  font:
+    italic clamp(1.6rem, 7vw, 2.7rem)/1.15 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.pair h2 b {
+  font-style: normal;
+  font-size: 1.55em;
+  line-height: 0.9;
+  color: #e9c98f;
+  text-shadow: 0 0 22px #e9c98f80;
+}
+.pair small {
+  display: block;
+  margin-top: 0.35rem;
+  font:
+    0.8rem system-ui,
+    sans-serif;
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+.pair p {
+  margin: 0.8rem auto 0;
+  max-width: 30ch;
+  font-size: 0.95rem;
+}
+.amp {
+  display: block;
+  margin: 1.4rem 0 1rem;
+  font:
+    italic 2rem/1 Georgia,
+    serif;
+  color: #e9c98f;
+}
+
+/* Journey: the line draws itself as the list scrolls through the screen */
+.journey {
+  padding: 3.5rem clamp(1.5rem, 7vw, 5rem) 2rem;
+}
+.journey ol {
+  position: relative;
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0 0 0 1.7rem;
+}
+.journey ol::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.6rem;
+  bottom: 2.6rem;
+  width: 2px;
+  background: #542638;
+  transform-origin: top;
+}
+/* ponytail: scroll-driven CSS only; browsers without it show the full line. Add JS if the couple's phones lack it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .journey ol::before {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 25% cover 65%;
+    }
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+.journey li {
+  position: relative;
+  padding-bottom: 2.2rem;
+}
+.journey li::before {
+  content: "";
+  position: absolute;
+  left: -1.7rem;
+  top: 0.5rem;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #542638;
+  border-radius: 50%;
+  background: #e9c98f;
+}
+.journey h3 {
+  font:
+    italic 1.35rem/1.3 Georgia,
+    serif;
+  color: #542638;
+}
+.journey figure {
+  position: relative;
+  width: min(62%, 220px);
+  aspect-ratio: 4/5;
+  margin: 1rem 0 0.4rem 0.3rem;
+  padding: 7px 7px 24px;
+  background: #fffdf7;
+  box-shadow: 0 6px 22px #3213223d;
+  rotate: -2deg;
+}
+.journey li:nth-child(even) figure {
+  rotate: 2.5deg;
+}
+.journey figure::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 34%;
+  width: 64px;
+  height: 20px;
+  background: #e9c98fb8;
+  transform: rotate(-3deg);
+}
+.journey img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.journey p {
+  margin: 0.5rem 0 0;
+  max-width: 36ch;
 }
 
 /* Hashtag: the two initials carry the light */
