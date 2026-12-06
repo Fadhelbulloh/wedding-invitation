@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   countAffected,
   envelopeCards,
+  giftAccounts,
   resolveNote,
   type Household,
   type Notes,
@@ -11,6 +12,7 @@ import type { HouseholdReply } from "@/lib/household-reply";
 import type { PhotoUrls } from "@/lib/photos";
 import PersonalLetter from "../i/[token]/sections/PersonalLetter";
 import EnvelopeEditor from "./EnvelopeEditor";
+import GiftEditor from "./GiftEditor";
 import PhotoManager from "./PhotoManager";
 import { storeLetter, storeShared, storeSignOff } from "./actions";
 import styles from "../i/[token]/letter.module.css";
@@ -46,6 +48,7 @@ export default function HouseholdEditor(props: Props) {
       </section>
       <PhotoManager photos={props.photos} />
       <EnvelopeEditor cards={envelope} onChange={setEnvelope} />
+      <GiftEditor gifts={giftAccounts(props.notes)} />
       {token && (
         <Editor key={token} {...props} token={token} envelope={envelope} />
       )}

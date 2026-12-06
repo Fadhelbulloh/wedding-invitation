@@ -49,9 +49,6 @@ export default function PersonalLetter({
         <Reveal as="p" className={styles.salam}>
           {invitation.opening.salam}
         </Reveal>
-        <Reveal as="p" className={styles.ayah} lang="ar" dir="rtl">
-          {invitation.opening.ayah}
-        </Reveal>
         <Reveal as="p" className={styles.meaning}>
           {invitation.opening.meaning}
           <cite>{invitation.opening.source}</cite>

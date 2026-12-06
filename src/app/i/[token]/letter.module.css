@@ -671,11 +671,6 @@
     serif;
   color: #542638;
 }
-.opening .ayah {
-  font-size: 1.55rem;
-  line-height: 2.15;
-  color: #542638;
-}
 .opening .meaning {
   margin-top: 1rem;
   font-size: 0.95rem;
@@ -825,6 +820,117 @@
   max-width: 36ch;
 }
 
+/* Gift: bank cards are dealt out when the guest asks to see them */
+.gift {
+  padding: 3.5rem clamp(1.5rem, 7vw, 5rem) 4rem;
+}
+.gift summary {
+  display: inline-block;
+  margin-top: 1.2rem;
+  padding: 0.7rem 1.3rem;
+  border: 1px solid #542638;
+  border-radius: 999px;
+  color: #542638;
+  list-style: none;
+  cursor: pointer;
+}
+.gift summary::-webkit-details-marker {
+  display: none;
+}
+.bankCard {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 340px);
+  aspect-ratio: 1.586;
+  margin-top: 1.3rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 14px;
+  color: #fff8eb;
+  background: linear-gradient(135deg, #6f3a50, #3d1a28 70%);
+  box-shadow: 0 10px 26px #32132255;
+  rotate: -1.5deg;
+}
+.bankCard:nth-of-type(even) {
+  rotate: 1.5deg;
+}
+.bankCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, #fff8eb2e 50%, transparent 60%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.chip {
+  width: 38px;
+  height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #e9c98f, #b8935a);
+}
+.bankName {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.2rem;
+  font:
+    italic 1.15rem Georgia,
+    serif;
+  color: #e9c98f;
+}
+.bankNo {
+  margin-top: auto;
+  font:
+    1.2rem ui-monospace,
+    Menlo,
+    monospace;
+  letter-spacing: 0.06em;
+  user-select: all;
+}
+.bankCard div {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.bankCard button {
+  flex: none;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: #e9c98f;
+  color: #3d1a28;
+  font: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gift details[open] .bankCard {
+    animation: deal 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    animation-delay: calc(var(--i) * 0.15s);
+  }
+  .gift details[open] .bankCard::after {
+    animation: sheen 1.1s ease-out both;
+    animation-delay: calc(0.5s + var(--i) * 0.15s);
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(-8deg) scale(0.9);
+  }
+}
+@keyframes sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 /* Hashtag: the two initials carry the light */
 .tag {
   padding: 5rem 1rem 5.5rem;
@@ -854,6 +960,20 @@
     0 0 18px #e9c98f99,
     0 0 60px #e9c98f66;
   transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s;
+}
+.tag .credit {
+  margin-top: 3rem;
+  white-space: normal;
+  font:
+    0.85rem/1.7 system-ui,
+    sans-serif;
+  opacity: 0.8;
+}
+.credit small {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 .tag [data-rv="out"] b {
   transform: scale(0.6);

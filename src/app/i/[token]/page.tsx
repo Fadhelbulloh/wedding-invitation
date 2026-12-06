@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { loadHousehold, readNotes, resolveNote } from "@/lib/households";
-import { envelopeCards } from "@/lib/letter";
+import { envelopeCards, giftAccounts } from "@/lib/letter";
 import { readHouseholdReply } from "@/lib/household-reply";
 import { listPhotos } from "@/lib/photos";
 import { invitation } from "@/content/invitation";
+import GiftCards from "./sections/GiftCards";
 import PersonalLetter from "./sections/PersonalLetter";
 import Reveal from "./sections/Reveal";
 import RsvpForm from "./sections/RsvpForm";
@@ -34,6 +35,7 @@ export default async function InvitationPage({
         signOff={notes.signOff}
       />
       <RsvpForm token={token} members={h.members} reply={reply} />
+      <GiftCards accounts={giftAccounts(notes)} />
       <footer className={styles.tag}>
         <Reveal as="p">
           #forever
@@ -43,6 +45,13 @@ export default async function InvitationPage({
           </b>
           er
         </Reveal>
+        <p className={styles.credit}>
+          Undangan ini kami buat sendiri.
+          <small>
+            Backend: {invitation.couple.partner1} · Frontend:{" "}
+            {invitation.couple.partner2}
+          </small>
+        </p>
       </footer>
     </main>
   );

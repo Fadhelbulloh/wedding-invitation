@@ -10,7 +10,37 @@ export type Notes = {
   categories: Record<string, string>;
   signOff?: "still" | "ink";
   envelope?: EnvelopeEntry[];
+  gifts?: Gift[];
 };
+export type Gift = { bank: string; number: string; holder: string };
+export const MAX_GIFTS = 2;
+// Returns the accounts in storable form, or null when any entry is unusable.
+export function cleanGifts(v: unknown): Gift[] | null {
+  if (!Array.isArray(v) || v.length > MAX_GIFTS) return null;
+  const out: Gift[] = [];
+  for (const g of v) {
+    if (
+      typeof g?.bank !== "string" ||
+      typeof g.number !== "string" ||
+      typeof g.holder !== "string"
+    )
+      return null;
+    const bank = g.bank.trim(),
+      holder = g.holder.trim(),
+      number = g.number.replace(/[\s-]/g, "");
+    if (
+      !bank ||
+      bank.length > 40 ||
+      !holder ||
+      holder.length > 60 ||
+      !/^\d{5,20}$/.test(number)
+    )
+      return null;
+    out.push({ bank, number, holder });
+  }
+  return out;
+}
+export const giftAccounts = (n: Notes) => cleanGifts(n.gifts) ?? [];
 export type EnvelopeEntry = { slot: VenueSlot; caption: string };
 type VenueSlot = "gapura" | "teras" | "meja";
 const venue: Record<VenueSlot, { alt: string; caption: string }> = {

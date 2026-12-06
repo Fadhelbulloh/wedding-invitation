@@ -61,3 +61,9 @@ The couple asked for the parts a guest expects from an Indonesian wedding invita
 - Hosts set the order and caption of the three envelope photos in admin ("Foto di amplop"). Stored in `letter-notes.json` under `envelope`; missing or damaged entries fall back to the defaults. Captions are at most 60 characters. The admin preview follows the draft before saving.
 - This design is tagged `minimalist-2d` in git, as the base for later design directions.
 
+## Revision, 6 December 2026: quote, gift, credit
+
+- Opening quote: Indonesian meaning of QS. Ar-Rum: 21 only, in the couple's wording. No Arabic text.
+- Gift section between RSVP and hashtag. Up to two bank accounts (bank, number, holder) set in admin and stored in `letter-notes.json` under `gifts`; with none set the section is not rendered. Accounts stay folded behind "Lihat rekening"; opening it deals out drawn bank cards (no bank logos) with a "Salin nomor" button each.
+- Credit under the hashtag: "Undangan ini kami buat sendiri. Backend: Fadhel · Frontend: Nadiya".
+

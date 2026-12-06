@@ -32,7 +32,6 @@ export type Invitation = {
   dateDisplay: string;
   opening: {
     salam: string;
-    ayah: string;
     meaning: string;
     source: string;
     welcome: string;
@@ -112,10 +111,9 @@ export const invitation: Invitation = {
   dateDisplay: "Sabtu, 5 Juni 2027",
   opening: {
     salam: "Assalamu’alaikum warahmatullahi wabarakatuh",
-    ayah: "وَمِنْ ءَايَٰتِهِۦٓ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًۭا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةًۭ وَرَحْمَةً ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍۢ لِّقَوْمٍۢ يَتَفَكَّرُونَ",
     meaning:
-      "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya diantaramu rasa kasih dan sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang berfikir.",
-    source: "QS Ar-Rum: 21",
+      "“Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.”",
+    source: "QS. Ar-Rum: 21",
     welcome:
       "Dengan memohon rahmat dan rida Allah SWT, kami mengundang Bapak, Ibu, dan Saudara untuk hadir di akad nikah kami.",
   },
