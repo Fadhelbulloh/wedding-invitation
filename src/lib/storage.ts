@@ -9,7 +9,7 @@ function dataDir() {
   return process.env.DATA_DIR ?? path.join(process.cwd(), "data");
 }
 
-async function readJson<T>(file: string, fallback: T): Promise<T> {
+export async function readJson<T>(file: string, fallback: T): Promise<T> {
   try {
     return JSON.parse(await fs.readFile(path.join(dataDir(), file), "utf8")) as T;
   } catch (err) {
@@ -30,6 +30,10 @@ function withLock<T>(fn: () => Promise<T>): Promise<T> {
   const r = lock.then(fn);
   lock = r.catch(() => {});
   return r;
+}
+
+export async function updateJson<T>(file: string, fallback: T, edit: (current: T) => T): Promise<void> {
+  await withLock(async () => writeJson(file, edit(await readJson(file, fallback))));
 }
 
 // ponytail: single-process file storage, whole-file rewrite per mutation; ceiling ~hundreds of guests, upgrade path SQLite

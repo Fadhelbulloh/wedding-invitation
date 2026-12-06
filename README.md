@@ -38,3 +38,6 @@ Copy `$DATA_DIR` (rsvps.json, messages.json, guests.json) off the VPS regularly:
 ## Tests
 
     node --test src/lib/guests.test.ts src/lib/storage.test.ts
+# Akad household invitations
+
+For a local preview, copy `data/guests.example.json` to `guests.json` **in a new empty DATA_DIR**. Keep the same `DATA_DIR` for the guest and admin pages. Before migrating existing installations, back up the entire directory. Existing string entries still open with one named member; replace them with named rosters under the same tokens and give each member a stable ID. Do not infer individual answers from old aggregate RSVPs. `rsvps.json` and `messages.json` remain historical files. Use unique, unguessable tokens for actual households, not the sample links.

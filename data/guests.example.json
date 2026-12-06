@@ -1,1 +1,1 @@
-{ "abc123": "Budi & Family", "def456": "Sari" }
+{"abc123":{"greeting":"Tante dan Om tersayang,","members":[{"id":"tante","name":"Tante Rina"},{"id":"om","name":"Om Budi"}],"category":"family","noteMode":"default","personalNote":""},"def456":"Sari"}
