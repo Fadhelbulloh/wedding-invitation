@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "../letter.module.css";
 import LetterMotion from "./LetterMotion";
 
@@ -29,6 +29,8 @@ export default function Envelope({
   preview: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // The date fold plays once, when its card has risen out of the envelope.
+  const [dateOut, setDateOut] = useState(preview);
   useEffect(() => {
     const trip = ref.current;
     if (!trip || preview) return;
@@ -38,12 +40,14 @@ export default function Envelope({
       if (pref.matches) {
         trip.style.removeProperty("--p");
         trip.dataset.open = "";
+        setDateOut(true);
         return;
       }
       const r = trip.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
       trip.style.setProperty("--p", String(p));
       trip.dataset.open = p > 0.07 ? "1" : "";
+      if (p > 0.2) setDateOut(true);
     };
     const onScroll = () => {
       cancelAnimationFrame(frame);
@@ -71,7 +75,7 @@ export default function Envelope({
     <div
       ref={ref}
       className={`${styles.trip} ${preview ? styles.still : ""}`}
-      style={{ height: `${100 + 75 * total}svh` }}
+      style={{ "--n": total } as CSSProperties}
     >
       <div className={styles.stage}>
         {!preview && (
@@ -82,7 +86,12 @@ export default function Envelope({
         )}
         <figure className={`${styles.card} ${styles.dateCard}`} style={place(0)}>
           <div className={styles.dateFace}>
-            <LetterMotion asset="date-fold" width={700} height={276} />
+            <LetterMotion
+              asset="date-fold"
+              width={700}
+              height={276}
+              play={dateOut}
+            />
             <time dateTime={dateISO}>{dateDisplay}</time>
             <span>{eventLine}</span>
           </div>

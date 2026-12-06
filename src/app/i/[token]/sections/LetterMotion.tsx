@@ -5,16 +5,18 @@ export default function LetterMotion({
   asset,
   width,
   height,
+  play = true,
 }: {
   asset: "date-fold" | "ink";
   width: number;
   height: number;
+  play?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
+    if (!video || !play) return;
     const pref = window.matchMedia("(prefers-reduced-motion: reduce)");
     function update() {
       if (!video) return;
@@ -32,7 +34,7 @@ export default function LetterMotion({
       pref.removeEventListener("change", update);
       video.pause();
     };
-  }, [asset]);
+  }, [asset, play]);
   return (
     <span
       aria-hidden="true"

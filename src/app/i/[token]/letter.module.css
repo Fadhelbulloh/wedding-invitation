@@ -123,10 +123,13 @@
 .trip {
   background: #efe6d6;
   --p: 0;
+  height: calc(100vh + 75vh * var(--n));
+  height: calc(100svh + 75svh * var(--n));
 }
 .stage {
   position: sticky;
   top: 0;
+  height: 100vh;
   height: 100svh;
   overflow: hidden;
 }
@@ -155,6 +158,7 @@
 .env {
   position: absolute;
   left: 50%;
+  bottom: 7vh;
   bottom: 7svh;
   width: min(86vw, 380px);
   aspect-ratio: 1.55;
@@ -213,11 +217,14 @@
 }
 .card {
   position: absolute;
+  top: 10vh;
   top: 10svh;
   left: 50%;
   z-index: 3;
+  width: min(66vw, 290px, 52vh);
   width: min(66vw, 290px, 52svh);
   aspect-ratio: 3/4;
+  margin: 0 0 0 calc(min(66vw, 290px, 52vh) / -2);
   margin: 0 0 0 calc(min(66vw, 290px, 52svh) / -2);
   padding: 9px 9px 0;
   background: #fffdf7;
@@ -227,6 +234,8 @@
   transform-origin: top;
   --t: clamp(0, calc((var(--p) - var(--a)) / 0.16), 1);
   opacity: clamp(0, calc(var(--t) * 8), 1);
+  transform: translate(calc(var(--t) * var(--x)), calc((1 - var(--t)) * 60vh))
+    rotate(calc(var(--t) * var(--r))) scale(calc(0.5 + var(--t) * 0.5));
   transform: translate(calc(var(--t) * var(--x)), calc((1 - var(--t)) * 60svh))
     rotate(calc(var(--t) * var(--r))) scale(calc(0.5 + var(--t) * 0.5));
 }
@@ -264,6 +273,7 @@
 }
 .hint {
   position: absolute;
+  inset: auto 0 2vh;
   inset: auto 0 2svh;
   z-index: 9;
   text-align: center;
