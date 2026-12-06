@@ -127,9 +127,12 @@ export default function PersonalLetter({
         <Reveal as="p" className={styles.time}>
           {event.time}
         </Reveal>
-        <p>
+        <p className={styles.goRow}>
           <a className={styles.go} href={event.mapUrl} referrerPolicy="no-referrer">
             Buka peta
+          </a>
+          <a className={styles.go} href="/akad.ics">
+            Simpan ke kalender
           </a>
         </p>
         <p className={styles.mapNote}>

@@ -109,7 +109,8 @@ export default function RsvpForm({
             data-on={status === saved ? "1" : ""}
             aria-hidden="true"
           >
-            {invitation.couple.partner1[0]}&amp;{invitation.couple.partner2[0]}
+            {invitation.couple.partner2[0]}
+            {invitation.couple.partner1[0]}
           </span>
         </div>
       </fieldset>
