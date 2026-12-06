@@ -630,6 +630,40 @@
   transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 
+/* Hashtag: the two initials carry the light */
+.tag {
+  padding: 5rem 1rem 5.5rem;
+  text-align: center;
+  color: #fff8eb;
+  background:
+    radial-gradient(ellipse 46% 60% at 50% 50%, #e9c98f4d, transparent 72%),
+    #3d1a28;
+}
+.tag p {
+  margin: 0;
+  max-width: none;
+  white-space: nowrap;
+  font:
+    italic clamp(1.3rem, 6vw, 2.2rem)/1 Georgia,
+    serif;
+}
+.tag b {
+  display: inline-block;
+  margin: 0 0.06em;
+  font:
+    700 2.7em/1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  color: #e9c98f;
+  text-shadow:
+    0 0 18px #e9c98f99,
+    0 0 60px #e9c98f66;
+  transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s;
+}
+.tag [data-rv="out"] b {
+  transform: scale(0.6);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .trip {
     height: auto !important;
@@ -658,6 +692,7 @@
     opacity: 1;
   }
   .rv,
+  .tag b,
   .ph,
   .tip,
   .stamp,

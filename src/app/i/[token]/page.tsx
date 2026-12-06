@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { loadHousehold, readNotes, resolveNote } from "@/lib/households";
 import { readHouseholdReply } from "@/lib/household-reply";
 import { listPhotos } from "@/lib/photos";
+import { invitation } from "@/content/invitation";
 import PersonalLetter from "./sections/PersonalLetter";
+import Reveal from "./sections/Reveal";
 import RsvpForm from "./sections/RsvpForm";
 import styles from "./letter.module.css";
 
@@ -30,6 +32,16 @@ export default async function InvitationPage({
         signOff={notes.signOff}
       />
       <RsvpForm token={token} members={h.members} reply={reply} />
+      <footer className={styles.tag}>
+        <Reveal as="p">
+          #forever
+          <b>
+            {invitation.couple.partner2[0]}
+            {invitation.couple.partner1[0]}
+          </b>
+          er
+        </Reveal>
+      </footer>
     </main>
   );
 }
