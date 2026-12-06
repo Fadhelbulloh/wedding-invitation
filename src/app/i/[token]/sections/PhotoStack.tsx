@@ -13,26 +13,43 @@ export default function PhotoStack({
   alt: string;
 }) {
   const [used, setUsed] = useState(false);
+  // Three frames at most; the rest wait off screen and trade places on a swipe.
+  const [frames, setFrames] = useState(() => photos.slice(0, 3));
   const order = useRef<Order>({ top: 1, bottom: 0 });
-  if (!photos.length) return null;
+  if (!frames.length) return null;
+  const use = () => {
+    if (used) return;
+    setUsed(true);
+    // Warm the cache so a swapped-in photo is ready when its frame returns.
+    for (const src of photos.slice(3)) new Image().src = src;
+  };
+  const swap = (i: number) =>
+    setFrames((now) => {
+      const waiting = photos.filter((src) => !now.includes(src));
+      if (!waiting.length) return now;
+      const next = [...now];
+      next[i] = waiting[Math.floor(Math.random() * waiting.length)];
+      return next;
+    });
   return (
     <Reveal
       className={styles.photos}
-      data-count={photos.length}
+      data-count={frames.length}
       data-used={used ? "1" : ""}
     >
-      {photos.map((src, i) => (
+      {frames.map((src, i) => (
         <Polaroid
-          key={src}
+          key={i}
           src={src}
           alt={alt}
           index={i}
           order={order}
-          onUse={() => setUsed(true)}
+          onUse={use}
+          onGone={() => swap(i)}
         />
       ))}
       <p className={styles.tip}>
-        {photos.length > 1
+        {frames.length > 1
           ? "Geser fotonya ke samping, atau ketuk"
           : "Fotonya bisa digeser"}
       </p>
@@ -46,12 +63,14 @@ function Polaroid({
   index,
   order,
   onUse,
+  onGone,
 }: {
   src: string;
   alt: string;
   index: number;
   order: RefObject<Order>;
   onUse: () => void;
+  onGone: () => void;
 }) {
   const drag = useRef<{ x: number; y: number; dx: number } | null>(null);
   const end = (el: HTMLElement, released: boolean) => {
@@ -63,6 +82,7 @@ function Polaroid({
       el.style.translate = `${Math.sign(d.dx) * innerWidth}px 0`;
       setTimeout(() => {
         el.style.zIndex = String(--order.current.bottom);
+        onGone();
         el.style.translate = "";
       }, 300);
       return;

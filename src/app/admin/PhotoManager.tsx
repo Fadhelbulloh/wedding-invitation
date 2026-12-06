@@ -10,6 +10,9 @@ const labels: [PhotoSlot, string][] = [
   ["couple-1", "Foto berdua 1"],
   ["couple-2", "Foto berdua 2"],
   ["couple-3", "Foto berdua 3"],
+  ["couple-4", "Foto berdua 4"],
+  ["couple-5", "Foto berdua 5"],
+  ["couple-6", "Foto berdua 6"],
 ];
 
 // Shrinking in the browser keeps uploads small and drops EXIF (location) data.
@@ -53,7 +56,10 @@ export default function PhotoManager({ photos }: { photos: PhotoUrls }) {
   return (
     <section className={styles.form}>
       <h2>Foto undangan</h2>
-      <p>Foto hanya bisa dibuka lewat tautan undangan.</p>
+      <p>
+        Foto hanya bisa dibuka lewat tautan undangan. Surat menampilkan tiga
+        foto berdua sekaligus; sisanya muncul bergantian saat tamu menggeser.
+      </p>
       <div className={styles.photoGrid}>
         {labels.map(([slot, label]) => (
           <label key={slot} className={styles.photoTile}>

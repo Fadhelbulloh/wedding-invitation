@@ -1,16 +1,10 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
-export const PHOTO_SLOTS = [
-  "gapura",
-  "teras",
-  "meja",
-  "couple-1",
-  "couple-2",
-  "couple-3",
-] as const;
-export type PhotoSlot = (typeof PHOTO_SLOTS)[number];
-export type PhotoUrls = Partial<Record<PhotoSlot, string>>;
+import { PHOTO_SLOTS, type PhotoSlot, type PhotoUrls } from "./photo-slots.ts";
+export { PHOTO_SLOTS } from "./photo-slots.ts";
+export type { PhotoSlot, PhotoUrls } from "./photo-slots.ts";
+
 export const MAX_PHOTO_BYTES = 1_000_000;
 
 function dir() {

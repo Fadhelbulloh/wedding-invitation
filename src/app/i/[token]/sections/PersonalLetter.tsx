@@ -1,5 +1,5 @@
 import { invitation } from "@/content/invitation";
-import type { PhotoUrls } from "@/lib/photos";
+import { PHOTO_SLOTS, type PhotoUrls } from "@/lib/photo-slots";
 import styles from "../letter.module.css";
 import Envelope from "./Envelope";
 import LetterMotion from "./LetterMotion";
@@ -28,7 +28,7 @@ export default function PersonalLetter({
     const src = photos[c.slot];
     return src ? [{ src, alt: c.alt, caption: c.caption }] : [];
   });
-  const couple = (["couple-1", "couple-2", "couple-3"] as const).flatMap(
+  const couple = PHOTO_SLOTS.filter((s) => s.startsWith("couple-")).flatMap(
     (slot) => photos[slot] ?? [],
   );
   return (
@@ -44,6 +44,7 @@ export default function PersonalLetter({
       />
       <article id="surat" className={styles.letter}>
         <PhotoStack
+          key={couple.join()}
           photos={couple}
           alt={`${invitation.couple.partner1} dan ${invitation.couple.partner2}`}
         />

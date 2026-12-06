@@ -14,7 +14,7 @@
 
 - Read the relevant guide in `node_modules/next/dist/docs/` before writing route handlers or client components.
 - Resolve `DATA_DIR` at call time. Photos are never written under `public/` or committed.
-- Photo slots are exactly: `gapura`, `teras`, `meja`, `couple-1`, `couple-2`, `couple-3`.
+- Photo slots are exactly: `gapura`, `teras`, `meja`, `couple-1` to `couple-6` (extended from three after the plan was first executed; the letter shows three at a time).
 - Upload limit 1,000,000 bytes after browser-side shrinking; JPEG, PNG or WebP only, checked by file signature.
 - Max 2 people per invitation; the companion field appears only for one-name invitations.
 - Guest-facing copy is fixed by this plan and already humanized; do not reword it.

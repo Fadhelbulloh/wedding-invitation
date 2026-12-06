@@ -29,6 +29,8 @@ test("photos: save, read, list with token", async () => {
 
 test("photos: png and webp are recognised", async () => {
   await freshDir();
+  await savePhoto("couple-6", jpeg);
+  assert.deepEqual(Object.keys(await listPhotos()), ["couple-6"]);
   await savePhoto("teras", Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   await savePhoto("meja", new TextEncoder().encode("RIFF0000WEBPVP8 "));
   assert.equal((await readPhoto("teras"))!.type, "image/png");
@@ -38,7 +40,7 @@ test("photos: png and webp are recognised", async () => {
 test("photos: rejects bad slot, non-image and oversize", async () => {
   const dir = await freshDir();
   await assert.rejects(savePhoto("../guests", jpeg), /invalid_slot/);
-  await assert.rejects(savePhoto("couple-4", jpeg), /invalid_slot/);
+  await assert.rejects(savePhoto("couple-7", jpeg), /invalid_slot/);
   assert.equal(await readPhoto("../guests.json"), null);
   await assert.rejects(savePhoto("gapura", new TextEncoder().encode("<svg onload=alert(1)>")), /invalid_image/);
   const big = new Uint8Array(1_000_001);
